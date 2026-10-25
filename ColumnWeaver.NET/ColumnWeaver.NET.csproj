@@ -18,14 +18,15 @@
     <PackageProjectUrl>https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/</PackageProjectUrl>
     <RepositoryUrl>https://github.com/hiteshbhanushali-techmaster/ColumnWeaver.NET</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <PackageLicenseExpression>AGPL-3.0-or-later</PackageLicenseExpression>
     <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
     <PackageTags>ColumnWeaver.NET;client-specific-formatting;customer-specific-formatting;configurable-data-export;object-to-string;object-to-record;schema-driven-formatting;structured-records;string-formatting;data-transformation;delimited-export;fixed-width;fixed-width-records;financial;trading;trading-data;formula-columns;conditional-columns;custom-functions;JSON-configuration;XML-configuration;batch-processing;net48;netstandard20</PackageTags>
     <PackageReleaseNotes>Updates the published package readme with current install instructions and clarifies the fit for schema-driven structured records. No runtime API changes.</PackageReleaseNotes>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>columnweaver-icon.png</PackageIcon>
-    <IncludeSymbols>false</IncludeSymbols>
-    <SymbolPackageFormat></SymbolPackageFormat>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);AddColumnWeaverAssembliesToPackage</TargetsForTfmSpecificContentInPackage>
   </PropertyGroup>
 

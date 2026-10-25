@@ -25,7 +25,13 @@ jobs:
           dotnet-version: 8.0.x
 
       - name: Restore package project
-        run: dotnet restore ColumnWeaver.NET/ColumnWeaver.NET.csproj
+        run: dotnet restore tests/ColumnWeaver.NET.Tests.csproj
+
+      - name: Test .NET Framework 4.8
+        run: dotnet test tests/ColumnWeaver.NET.Tests.csproj --configuration Release --framework net48 --no-restore
+
+      - name: Test .NET 8
+        run: dotnet test tests/ColumnWeaver.NET.Tests.csproj --configuration Release --framework net8.0 --no-restore
 
       - name: Build NuGet package
         run: dotnet pack ColumnWeaver.NET/ColumnWeaver.NET.csproj --configuration Release --no-restore --output artifacts -m:1
@@ -39,4 +45,9 @@ jobs:
       - name: Publish package
         env:
           NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
-        run: dotnet nuget push "artifacts/ColumnWeaver.NET.1.0.3-beta.nupkg" --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json
+        run: dotnet nuget push "artifacts/ColumnWeaver.NET.*.nupkg" --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json
+
+      - name: Publish symbol package
+        env:
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push "artifacts/ColumnWeaver.NET.*.snupkg" --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json

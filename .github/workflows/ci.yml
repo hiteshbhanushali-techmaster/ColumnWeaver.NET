@@ -1,0 +1,33 @@
+name: Build and test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-pack:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore test project and dependencies
+        run: dotnet restore tests/ColumnWeaver.NET.Tests.csproj
+
+      - name: Test .NET Framework 4.8
+        run: dotnet test tests/ColumnWeaver.NET.Tests.csproj --configuration Release --framework net48 --no-restore
+
+      - name: Test .NET 8
+        run: dotnet test tests/ColumnWeaver.NET.Tests.csproj --configuration Release --framework net8.0 --no-restore
+
+      - name: Pack NuGet package and symbols
+        run: dotnet pack ColumnWeaver.NET/ColumnWeaver.NET.csproj --configuration Release --output artifacts -m:1 --no-restore
