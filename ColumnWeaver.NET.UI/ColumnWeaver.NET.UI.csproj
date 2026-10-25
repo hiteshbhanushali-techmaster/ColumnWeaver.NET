@@ -23,21 +23,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Reference Include="ColumnWeaver.NET.Application">
-      <HintPath>..\Final_Libs\ColumnWeaver.NET.Application.dll</HintPath>
-    </Reference>
-    <Reference Include="ColumnWeaver.NET.Core">
-      <HintPath>..\Final_Libs\ColumnWeaver.NET.Core.dll</HintPath>
-    </Reference>
-    <Reference Include="ColumnWeaver.NET.Infrastructure">
-      <HintPath>..\Final_Libs\ColumnWeaver.NET.Infrastructure.dll</HintPath>
-    </Reference>
-    <Reference Include="NCalc">
-      <HintPath>..\Final_Libs\NCalc.dll</HintPath>
-    </Reference>
-    <Reference Include="Newtonsoft.Json">
-      <HintPath>..\ColumnWeaver.NET.Infrastructure\bin\Release\net48\Newtonsoft.Json.dll</HintPath>
-    </Reference>
+    <ProjectReference Include="..\ColumnWeaver.NET.Core\ColumnWeaver.NET.Core.csproj" />
+    <ProjectReference Include="..\ColumnWeaver.NET.Application\ColumnWeaver.NET.Application.csproj" />
+    <ProjectReference Include="..\ColumnWeaver.NET.Infrastructure\ColumnWeaver.NET.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>
