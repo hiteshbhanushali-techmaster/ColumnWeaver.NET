@@ -47,18 +47,11 @@ jobs:
         with:
           user: HiteshBhanushali-Techmaster
 
-      - name: Publish package
+      - name: Publish package and symbols
         env:
           NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
         run: |
           $pkg = (Get-ChildItem -Path "artifacts" -Filter "ColumnWeaver.NET.*.nupkg" | Select-Object -First 1).FullName
           if (-not $pkg) { throw "No .nupkg file found in artifacts/" }
+          # dotnet nuget push automatically pushes the matching sibling .snupkg.
           dotnet nuget push $pkg --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json
-
-      - name: Publish symbol package
-        env:
-          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
-        run: |
-          $snupkg = (Get-ChildItem -Path "artifacts" -Filter "ColumnWeaver.NET.*.snupkg" | Select-Object -First 1).FullName
-          if (-not $snupkg) { throw "No .snupkg file found in artifacts/" }
-          dotnet nuget push $snupkg --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json

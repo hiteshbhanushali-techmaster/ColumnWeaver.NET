@@ -11,7 +11,7 @@ This page is an illustrative integration pattern. It does not represent a real c
 ## Install
 
 ```shell
-dotnet add package ColumnWeaver.NET --version 1.0.3-beta
+dotnet add package ColumnWeaver.NET --version 2.0.0
 ```
 
 The library targets .NET Framework 4.8 and .NET Standard 2.0 (usable by modern .NET applications). The WinForms configurator is an optional Windows authoring tool; it is not required by the runtime integration.
@@ -145,6 +145,6 @@ How to format trading records differently for each client in .NET; reusable clie
 ## Project links
 
 - [GitHub repository](https://github.com/hiteshbhanushali-techmaster/ColumnWeaver.NET)
-- [ColumnWeaver.NET 1.0.3-beta on NuGet](https://www.nuget.org/packages/ColumnWeaver.NET/1.0.3-beta)
+- [ColumnWeaver.NET 2.0.0 on NuGet](https://www.nuget.org/packages/ColumnWeaver.NET/2.0.0)
 - [Project overview and configurator demo](https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/)
 - [Complete feature reference](../features.md)
