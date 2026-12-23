@@ -1,0 +1,118 @@
+{
+  "SchemaVersion": 2,
+  "Name": "EnterprisePayrollFixed",
+  "Columns": [
+    {
+      "columnType": "Property",
+      "PropertyPath": "EmpId",
+      "Id": "6536eb0b-239c-4cbe-9a4d-61aac37937f6",
+      "Name": "EmployeeId",
+      "Order": 1,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 8,
+        "PaddingAlignment": "Right",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "EmployeeId"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "Name",
+      "Id": "9679ceed-28ba-45e5-b492-37e5e0684bbc",
+      "Name": "FullName",
+      "Order": 2,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "TrimBoth",
+        "PaddingChar": " ",
+        "PaddedWidth": 22,
+        "PaddingAlignment": "Right",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "FullName"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "Dept",
+      "Id": "1f269bb0-c42c-486b-8a67-e7d255b767a9",
+      "Name": "DeptCode",
+      "Order": 3,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 6,
+        "PaddingAlignment": "Right",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "DeptCode"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "BaseSalary",
+      "Id": "8faa2056-43ae-4824-b547-38abd2c1cfdb",
+      "Name": "BaseSalary",
+      "Order": 4,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "FormatString": "F2",
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": "0",
+        "PaddedWidth": 12,
+        "PaddingAlignment": "Left",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "BaseSalary"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "Bonus",
+      "Id": "c8fcb1fb-bf77-4151-aa2d-1ecf3dd7a0cf",
+      "Name": "Bonus",
+      "Order": 5,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "FormatString": "F2",
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": "0",
+        "PaddedWidth": 12,
+        "PaddingAlignment": "Left",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "Bonus"
+    }
+  ],
+  "GlobalSeparator": "",
+  "AutoSortByOrder": true,
+  "PreserveSeparatorForDisabledColumns": false,
+  "Variables": {},
+  "LookupDictionaries": {}
+}

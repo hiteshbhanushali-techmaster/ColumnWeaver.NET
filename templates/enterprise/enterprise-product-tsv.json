@@ -1,0 +1,142 @@
+{
+  "SchemaVersion": 2,
+  "Name": "EnterpriseProductTsv",
+  "Columns": [
+    {
+      "columnType": "Property",
+      "PropertyPath": "Sku",
+      "Id": "90b3117c-8977-4392-b79a-d1a336b5bfb4",
+      "Name": "SKU",
+      "Order": 1,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "SKU"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "Title",
+      "Id": "3e4a0791-3ce1-4a2c-9b6a-330acbc78096",
+      "Name": "Title",
+      "Order": 2,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "Title"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "Inventory",
+      "Id": "bc4bf12b-2feb-4830-9279-58f42111a9d1",
+      "Name": "InventoryCount",
+      "Order": 3,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "InventoryCount"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "Price",
+      "Id": "7395cdc9-44d0-44b3-be09-1e7bb174d409",
+      "Name": "UnitPrice",
+      "Order": 4,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "FormatString": "F2",
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "UnitPrice"
+    },
+    {
+      "columnType": "Conditional",
+      "ConditionExpression": "${InventoryCount} <= 0",
+      "TrueValue": "OUT_OF_STOCK",
+      "FalseValue": "IN_STOCK",
+      "Id": "e7a0cb65-332c-4dc7-9dcc-ab4352557be2",
+      "Name": "Status",
+      "Order": 5,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "Status"
+    },
+    {
+      "columnType": "Conditional",
+      "ConditionExpression": "${UnitPrice} > 50",
+      "TrueValue": "YES",
+      "FalseValue": "NO",
+      "Id": "afb7890a-efc9-4376-8b94-93b04f85a068",
+      "Name": "DiscountEligible",
+      "Order": 6,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "DiscountEligible"
+    }
+  ],
+  "GlobalSeparator": "\t",
+  "AutoSortByOrder": true,
+  "PreserveSeparatorForDisabledColumns": false,
+  "Variables": {},
+  "LookupDictionaries": {}
+}

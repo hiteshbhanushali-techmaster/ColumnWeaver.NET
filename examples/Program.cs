@@ -1,10 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using ColumnWeaver.NET;
 using ColumnWeaver.NET.Core.Columns;
 using ColumnWeaver.NET.Core.Enums;
 using ColumnWeaver.NET.Core.Models;
 using ColumnWeaver.NET.Core.ParserConfiguration;
+using ColumnWeaver.NET.Infrastructure.Serialization;
+using ColumnWeaver.NET.Templates;
 
 namespace ColumnWeaver.NET.Examples
 {
@@ -25,6 +28,12 @@ namespace ColumnWeaver.NET.Examples
             Example9_VariableStore();
             Example10_CustomFunctionRegister();
             Example11_ClientSpecificTradingRecords();
+            Example12_FixedWidthBankingRecord();
+            Example13_NestedObjectHierarchy();
+            Example14_StreamingFileExport();
+            Example15_DynamicSchemaMutation();
+            Example16_ConfigurationSerialization();
+            Example17_IndustryTemplateGallery();
         }
 
         private static void Example1_BasicUsage()
@@ -608,6 +617,392 @@ namespace ColumnWeaver.NET.Examples
             Console.WriteLine("The schemas change the output layout; the source object is shared.\n");
         }
 
+        // ----------------------------------------------------------------
+        //  Example 12 — Fixed-Width Banking & Financial Record
+        // ----------------------------------------------------------------
+
+        /// <summary>
+        /// Demonstrates how ColumnWeaver.NET generates fixed-width records without delimiters.
+        /// Fixed-width files are standard in banking, clearing, ACH (NACHA), and insurance
+        /// interchange. Each field specifies PaddedWidth, PaddingAlignment, and PaddingChar.
+        /// </summary>
+        private static void Example12_FixedWidthBankingRecord()
+        {
+            Console.WriteLine("12. Fixed-Width Banking & Financial Record");
+            Console.WriteLine("-------------------------------------------");
+
+            var config = new ParserConfiguration
+            {
+                Name            = "ACH_Transaction_Record",
+                GlobalSeparator = "", // Fixed-width files have no column delimiters
+                Columns =
+                {
+                    // Field 1: Record type code (3 chars, constant)
+                    new FixedTextColumn
+                    {
+                        Name  = "RecordType",
+                        Text  = "TXN",
+                        Order = 1
+                    },
+
+                    // Field 2: Account Number (10 chars, left-aligned, space padded)
+                    new PropertyColumn
+                    {
+                        Name         = "Account",
+                        PropertyPath = "Account",
+                        Formatting   = new FormattingOptions
+                        {
+                            PaddedWidth      = 10,
+                            PaddingAlignment = PaddingAlignment.Right, // Pad on right -> text aligns left
+                            PaddingChar      = ' ',
+                            MaxLength        = 10
+                        },
+                        Order = 2
+                    },
+
+                    // Field 3: Routing Transit Number (9 chars, exact)
+                    new PropertyColumn
+                    {
+                        Name         = "Routing",
+                        PropertyPath = "Routing",
+                        Formatting   = new FormattingOptions
+                        {
+                            PaddedWidth      = 9,
+                            PaddingAlignment = PaddingAlignment.Right,
+                            PaddingChar      = ' ',
+                            MaxLength        = 9
+                        },
+                        Order = 3
+                    },
+
+                    // Field 4: Amount in cents (10 chars, right-aligned, zero-padded)
+                    new FormulaColumn
+                    {
+                        Name       = "AmountCents",
+                        Expression = "Amount * 100",
+                        Formatting = new FormattingOptions
+                        {
+                            FormatString     = "0",
+                            PaddedWidth      = 10,
+                            PaddingAlignment = PaddingAlignment.Left, // Pad on left -> digits align right
+                            PaddingChar      = '0'
+                        },
+                        Order = 4
+                    },
+
+                    // Field 5: Settlement status (8 chars, uppercase)
+                    new ConditionalColumn
+                    {
+                        Name                = "Status",
+                        ConditionExpression = "IsSettled == true",
+                        TrueValue           = "SETTLED",
+                        FalseValue          = "PENDING",
+                        Formatting          = new FormattingOptions
+                        {
+                            PaddedWidth      = 8,
+                            PaddingAlignment = PaddingAlignment.Right,
+                            PaddingChar      = ' '
+                        },
+                        Order = 5
+                    },
+
+                    // Field 6: Value Date (8 chars: YYYYMMDD)
+                    new PropertyColumn
+                    {
+                        Name         = "ValueDate",
+                        PropertyPath = "ValueDate",
+                        Formatting   = new FormattingOptions
+                        {
+                            FormatString = "yyyyMMdd",
+                            PaddedWidth  = 8
+                        },
+                        Order = 6
+                    }
+                }
+            };
+
+            var parser = ColumnWeaverClient.Create(config);
+
+            var txn1 = new
+            {
+                Account   = "987654321",
+                Routing   = "122000496",
+                Amount    = 1450.75m,
+                IsSettled = true,
+                ValueDate = new DateTime(2026, 11, 3)
+            };
+
+            var txn2 = new
+            {
+                Account   = "12345",
+                Routing   = "021000021",
+                Amount    = 85.00m,
+                IsSettled = false,
+                ValueDate = new DateTime(2026, 11, 4)
+            };
+
+            string line1 = parser.Parse(txn1);
+            string line2 = parser.Parse(txn2);
+
+            Console.WriteLine($"Line 1 [{line1.Length} chars]: \"{line1}\"");
+            Console.WriteLine($"Line 2 [{line2.Length} chars]: \"{line2}\"");
+            Console.WriteLine("Both rows align to exact column positions with zero delimiters.\n");
+        }
+
+        // ----------------------------------------------------------------
+        //  Example 13 — Deep Nested Object Hierarchy & Null Propagation
+        // ----------------------------------------------------------------
+
+        /// <summary>
+        /// Demonstrates dot-separated nested property paths navigating complex CLR object graphs.
+        /// Also demonstrates how null propagation safely falls back to configured defaults.
+        /// </summary>
+        private static void Example13_NestedObjectHierarchy()
+        {
+            Console.WriteLine("13. Deep Nested Object Hierarchy & Null Propagation");
+            Console.WriteLine("---------------------------------------------------");
+
+            var config = new ParserConfiguration
+            {
+                GlobalSeparator = " | ",
+                Columns =
+                {
+                    new PropertyColumn { Name = "OrderId",  PropertyPath = "Id", Order = 1 },
+                    new PropertyColumn { Name = "Customer", PropertyPath = "Customer.FullName", Order = 2 },
+                    new PropertyColumn
+                    {
+                        Name         = "City",
+                        PropertyPath = "Customer.Address.City",
+                        NullHandling = new NullHandlingConfig
+                        {
+                            Strategy     = NullHandlingStrategy.UseDefault,
+                            DefaultValue = "(Unspecified City)"
+                        },
+                        Order = 3
+                    },
+                    new PropertyColumn
+                    {
+                        Name         = "Country",
+                        PropertyPath = "Customer.Address.Country",
+                        NullHandling = new NullHandlingConfig
+                        {
+                            Strategy     = NullHandlingStrategy.UseDefault,
+                            DefaultValue = "GLOBAL"
+                        },
+                        Order = 4
+                    }
+                }
+            };
+
+            var parser = ColumnWeaverClient.Create(config);
+
+            // Case A: Complete nested object graph
+            var fullOrder = new CustomerOrder
+            {
+                Id       = "ORD-901",
+                Customer = new CustomerDetails
+                {
+                    FullName = "Dr. Jane Smith",
+                    Address  = new AddressDetails { City = "Zurich", Country = "CH" }
+                }
+            };
+
+            // Case B: Partial graph where Address is null
+            var partialOrder = new CustomerOrder
+            {
+                Id       = "ORD-902",
+                Customer = new CustomerDetails
+                {
+                    FullName = "Marcus Vance",
+                    Address  = null // Null nested property
+                }
+            };
+
+            Console.WriteLine($"Full graph   : {parser.Parse(fullOrder)}");
+            Console.WriteLine($"Partial graph: {parser.Parse(partialOrder)}");
+            Console.WriteLine("Null along the path is short-circuited and replaced by NullHandlingStrategy.\n");
+        }
+
+        // ----------------------------------------------------------------
+        //  Example 14 — High-Throughput Streaming File Export
+        // ----------------------------------------------------------------
+
+        /// <summary>
+        /// Demonstrates streaming batch transformation directly to a TextWriter.
+        /// Consumes items lazily using single-pass forward-only enumeration (ParseMany),
+        /// maintaining constant, low memory overhead across arbitrary sequence sizes.
+        /// </summary>
+        private static void Example14_StreamingFileExport()
+        {
+            Console.WriteLine("14. High-Throughput Streaming File Export");
+            Console.WriteLine("-----------------------------------------");
+
+            var config = new ParserConfiguration
+            {
+                GlobalSeparator = "\t", // TSV export
+                Columns =
+                {
+                    new PropertyColumn { Name = "Index", PropertyPath = "Index", Order = 1 },
+                    new PropertyColumn { Name = "Code",  PropertyPath = "Code",  Order = 2 },
+                    new FormulaColumn  { Name = "Val",   Expression   = "Index * 1.5", Order = 3 }
+                }
+            };
+
+            var parser = ColumnWeaverClient.Create(config);
+
+            // Stream directly into a TextWriter (StringWriter here, StreamWriter in production)
+            using (var writer = new StringWriter())
+            {
+                int rowCount = 0;
+                foreach (var formattedRow in parser.ParseMany(GenerateStreamingRecords(5)))
+                {
+                    writer.WriteLine(formattedRow);
+                    rowCount++;
+                }
+
+                Console.WriteLine($"Streamed {rowCount} records directly through TextWriter:");
+                Console.Write(writer.ToString());
+                Console.WriteLine();
+            }
+        }
+
+        private static IEnumerable<object> GenerateStreamingRecords(int count)
+        {
+            for (int i = 1; i <= count; i++)
+            {
+                yield return new { Index = i, Code = $"ITEM-{i:D4}" };
+            }
+        }
+
+        // ----------------------------------------------------------------
+        //  Example 15 — Runtime Schema Mutation & Dynamic Recompilation
+        // ----------------------------------------------------------------
+
+        /// <summary>
+        /// Demonstrates dynamic runtime schema modification on the standard client.
+        /// The client automatically detects configuration mutations via FNV-1a fingerprint
+        /// and compiles a fresh execution plan on the subsequent parse without restarting.
+        /// </summary>
+        private static void Example15_DynamicSchemaMutation()
+        {
+            Console.WriteLine("15. Runtime Schema Mutation & Dynamic Recompilation");
+            Console.WriteLine("--------------------------------------------------");
+
+            var config = new ParserConfiguration
+            {
+                GlobalSeparator = "|",
+                Columns =
+                {
+                    new PropertyColumn { Name = "Id",    PropertyPath = "Id",    Order = 1 },
+                    new PropertyColumn { Name = "Title", PropertyPath = "Title", Order = 2 }
+                }
+            };
+
+            var client = ColumnWeaverClient.Create(config);
+            var sample = new { Id = 101, Title = "Standard Plan" };
+
+            // Parse with initial 2-column configuration
+            string beforeMutation = client.Parse(sample);
+            Console.WriteLine($"Before mutation: {beforeMutation}");
+
+            // Dynamically mutate configuration: add a 3rd column at runtime
+            config.Columns.Add(new FixedTextColumn
+            {
+                Name  = "Classification",
+                Text  = "INTERNAL_USE",
+                Order = 3
+            });
+
+            // Parse with mutated configuration — client invalidates plan and recompiles automatically
+            string afterMutation = client.Parse(sample);
+            Console.WriteLine($"After mutation : {afterMutation}");
+            Console.WriteLine("Dynamic mutation was automatically detected and plan recompiled.\n");
+        }
+
+        // ----------------------------------------------------------------
+        //  Example 16 — Configuration Template Export & Import (JSON & XML)
+        // ----------------------------------------------------------------
+
+        /// <summary>
+        /// Demonstrates saving and loading ParserConfiguration instances using the
+        /// built-in JsonConfigurationSerializer and XmlConfigurationSerializer.
+        /// Enables business analysts and operators to maintain schemas as text files.
+        /// </summary>
+        private static void Example16_ConfigurationSerialization()
+        {
+            Console.WriteLine("16. Configuration Export & Import (JSON & XML)");
+            Console.WriteLine("-----------------------------------------------");
+
+            var originalConfig = new ParserConfiguration
+            {
+                Name            = "ClientExportConfig",
+                GlobalSeparator = " ~ ",
+                Variables       = { ["FeeRate"] = 0.025 },
+                Columns =
+                {
+                    new PropertyColumn { Name = "Symbol", PropertyPath = "Symbol", Order = 1 },
+                    new PropertyColumn { Name = "Shares", PropertyPath = "Shares", Order = 2 },
+                    new FormulaColumn  { Name = "Fee",    Expression   = "Shares * 10 * ${FeeRate}", Order = 3 }
+                }
+            };
+
+            var jsonSerializer = new JsonConfigurationSerializer();
+            var xmlSerializer  = new XmlConfigurationSerializer();
+
+            // 1. Export configuration to JSON string
+            string json = jsonSerializer.Serialize(originalConfig);
+            Console.WriteLine($"Exported JSON length: {json.Length} chars");
+
+            // 2. Import configuration from JSON string
+            var restoredFromJson = jsonSerializer.Deserialize(json);
+            var jsonClient = ColumnWeaverClient.Create(restoredFromJson);
+
+            var trade = new { Symbol = "MSFT", Shares = 500 };
+            string result = jsonClient.Parse(trade);
+
+            Console.WriteLine($"Parsed with restored JSON config: {result}");
+
+            // 3. Export configuration to XML string
+            string xml = xmlSerializer.Serialize(originalConfig);
+            var restoredFromXml = xmlSerializer.Deserialize(xml);
+            var xmlClient = ColumnWeaverClient.Create(restoredFromXml);
+
+            Console.WriteLine($"Parsed with restored XML config : {xmlClient.Parse(trade)}\n");
+        }
+
+        private static void Example17_IndustryTemplateGallery()
+        {
+            Console.WriteLine("17. Industry Template Gallery");
+            Console.WriteLine("-----------------------------");
+
+            var templates = IndustryTemplateGallery.GetAllTemplates();
+            Console.WriteLine($"Loaded {templates.Count} curated templates across 6 domains.");
+
+            // 1. Financial Markets - Trade Record
+            var tradeTemplate = IndustryTemplateGallery.GetTemplate("fm-trade-record");
+            var tradeClient = ColumnWeaverClient.Create(tradeTemplate.Configuration);
+            Console.WriteLine($"\n[Financial Markets] {tradeTemplate.Name}:");
+            Console.WriteLine($"Output: {tradeClient.Parse(tradeTemplate.SampleInput)}");
+
+            // 2. Payments - NACHA Record 6
+            var nachaTemplate = IndustryTemplateGallery.GetTemplate("nacha-ach-entry-detail");
+            var nachaClient = ColumnWeaverClient.Create(nachaTemplate.Configuration);
+            Console.WriteLine($"\n[Payments] {nachaTemplate.Name} ({nachaTemplate.OutputFormat}):");
+            Console.WriteLine($"Output: {nachaClient.Parse(nachaTemplate.SampleInput)}");
+
+            // 3. Financial Messaging - SWIFT MT940 Tag :61:
+            var swiftTemplate = IndustryTemplateGallery.GetTemplate("swift-mt940-statement-line");
+            var swiftClient = ColumnWeaverClient.Create(swiftTemplate.Configuration);
+            Console.WriteLine($"\n[Messaging] {swiftTemplate.Name}:");
+            Console.WriteLine($"Output: {swiftClient.Parse(swiftTemplate.SampleInput)}");
+
+            // 4. Data Exchange - EDI PO1 Segment
+            var ediTemplate = IndustryTemplateGallery.GetTemplate("edi-segment-x12-850-po");
+            var ediClient = ColumnWeaverClient.Create(ediTemplate.Configuration);
+            Console.WriteLine($"\n[Data Exchange] {ediTemplate.Name}:");
+            Console.WriteLine($"Output: {ediClient.Parse(ediTemplate.SampleInput)}\n");
+        }
+
         private sealed class TradeExecution
         {
             public string ClientReference { get; set; }
@@ -616,6 +1011,24 @@ namespace ColumnWeaver.NET.Examples
             public bool IsBuy { get; set; }
             public int Quantity { get; set; }
             public decimal Price { get; set; }
+        }
+
+        private sealed class CustomerOrder
+        {
+            public string Id { get; set; }
+            public CustomerDetails Customer { get; set; }
+        }
+
+        private sealed class CustomerDetails
+        {
+            public string FullName { get; set; }
+            public AddressDetails Address { get; set; }
+        }
+
+        private sealed class AddressDetails
+        {
+            public string City { get; set; }
+            public string Country { get; set; }
         }
     }
 }

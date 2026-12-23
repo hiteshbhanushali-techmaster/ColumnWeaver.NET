@@ -1,0 +1,141 @@
+{
+  "SchemaVersion": 2,
+  "Name": "BankDailyJournalEntry",
+  "Columns": [
+    {
+      "columnType": "Property",
+      "PropertyPath": "Date",
+      "Id": "cb8e83d3-e8f0-4fda-844c-81b8100895dd",
+      "Name": "TxnDate",
+      "Order": 1,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "FormatString": "yyyyMMdd",
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 8,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "TxnDate"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "AccountId",
+      "Id": "9821f52d-8433-4ec5-8efc-c4708832683a",
+      "Name": "Account",
+      "Order": 2,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 12,
+        "PaddingAlignment": "Right",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "Account"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "Type",
+      "Id": "604c1fc0-4281-465b-b417-944e6d2b5b40",
+      "Name": "Type",
+      "Order": 3,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "UpperCase",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 4,
+        "PaddingAlignment": "Right",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "Type"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "Amount",
+      "Id": "b981ad5c-6a6b-4eda-a54f-664e94f9c0a1",
+      "Name": "Amount",
+      "Order": 4,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "FormatString": "F2",
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": "0",
+        "PaddedWidth": 14,
+        "PaddingAlignment": "Left",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "Amount"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "Fee",
+      "Id": "d83a2c40-2150-4c95-b66f-6390f8688a3e",
+      "Name": "Fee",
+      "Order": 5,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "FormatString": "F2",
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": "0",
+        "PaddedWidth": 10,
+        "PaddingAlignment": "Left",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "Fee"
+    },
+    {
+      "columnType": "Formula",
+      "Expression": "${Amount} + ${Fee}",
+      "Id": "fb08e649-7bd2-4635-a9c9-74e549540d8f",
+      "Name": "NetImpact",
+      "Order": 6,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "FormatString": "F2",
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": "0",
+        "PaddedWidth": 16,
+        "PaddingAlignment": "Left",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "NetImpact"
+    }
+  ],
+  "GlobalSeparator": "",
+  "AutoSortByOrder": true,
+  "PreserveSeparatorForDisabledColumns": false,
+  "Variables": {},
+  "LookupDictionaries": {}
+}

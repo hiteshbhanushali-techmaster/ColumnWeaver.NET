@@ -1,0 +1,140 @@
+{
+  "SchemaVersion": 2,
+  "Name": "EnterpriseCustomerCsv",
+  "Columns": [
+    {
+      "columnType": "Property",
+      "PropertyPath": "Id",
+      "Id": "f66e4024-94cc-4a19-846c-421f2128f529",
+      "Name": "CustomerId",
+      "Order": 1,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "CustomerId"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "Name",
+      "Id": "dbad29db-cbfb-4b14-869f-33bb95a88a23",
+      "Name": "CompanyName",
+      "Order": 2,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "CompanyName"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "Country",
+      "Id": "acb7294b-8479-4c21-8cd4-b74dbedfbbc7",
+      "Name": "Country",
+      "Order": 3,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "UpperCase",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "Country"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "AnnualSpend",
+      "Id": "cac203b5-5bf4-423d-8a00-bba496068803",
+      "Name": "AnnualSpend",
+      "Order": 4,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "FormatString": "F2",
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "AnnualSpend"
+    },
+    {
+      "columnType": "Conditional",
+      "ConditionExpression": "${AnnualSpend} >= 100000",
+      "TrueValue": "PLATINUM",
+      "FalseValue": "STANDARD",
+      "Id": "d389ad43-1eba-44eb-acf6-953fe5596cfb",
+      "Name": "Tier",
+      "Order": 5,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "Tier"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "Email",
+      "Id": "6417fd69-22b7-49d4-82b4-c23e580d00d6",
+      "Name": "ContactEmail",
+      "Order": 6,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "LowerCase",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "ContactEmail"
+    }
+  ],
+  "GlobalSeparator": ",",
+  "AutoSortByOrder": true,
+  "PreserveSeparatorForDisabledColumns": false,
+  "Variables": {},
+  "LookupDictionaries": {}
+}

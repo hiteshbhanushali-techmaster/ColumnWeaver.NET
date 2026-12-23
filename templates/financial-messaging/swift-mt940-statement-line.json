@@ -1,0 +1,169 @@
+{
+  "SchemaVersion": 2,
+  "Name": "SwiftMt940Tag61StatementLine",
+  "Columns": [
+    {
+      "columnType": "FixedText",
+      "Text": ":61:",
+      "Id": "6e19ef55-1ffc-48c4-a7cb-0b5a9b4656e5",
+      "Name": "Tag",
+      "Order": 1,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "Tag"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "ValueDate",
+      "Id": "3186c2ec-a3f8-4776-9cac-2565a1943394",
+      "Name": "ValueDate",
+      "Order": 2,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "FormatString": "yyMMdd",
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "ValueDate"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "EntryDate",
+      "Id": "b04cfdde-2cfa-4e69-8d93-908292365955",
+      "Name": "EntryDate",
+      "Order": 3,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "FormatString": "MMdd",
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "EntryDate"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "DebitCredit",
+      "Id": "1e0b2696-259b-4398-a4d7-ed57dc439c48",
+      "Name": "DebitCredit",
+      "Order": 4,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "UpperCase",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "DebitCredit"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "Amount",
+      "Id": "5be1e08f-0d64-4bb1-9af6-adf4725d4750",
+      "Name": "Amount",
+      "Order": 5,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "FormatString": "F2",
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [
+        {
+          "SourceValue": ".",
+          "TargetValue": ",",
+          "IsCaseSensitive": true,
+          "UseRegex": false
+        }
+      ],
+      "DisplayName": "Amount"
+    },
+    {
+      "columnType": "FixedText",
+      "Text": "NTRF",
+      "Id": "4cb365f9-4aba-4611-9082-112c017764b8",
+      "Name": "TxnType",
+      "Order": 6,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "TxnType"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "Reference",
+      "Id": "09ad19ee-c8ed-4ffe-9035-625aee411341",
+      "Name": "Reference",
+      "Order": 7,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "Prefix": "//",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "Reference"
+    }
+  ],
+  "GlobalSeparator": "",
+  "AutoSortByOrder": true,
+  "PreserveSeparatorForDisabledColumns": false,
+  "Variables": {},
+  "LookupDictionaries": {}
+}

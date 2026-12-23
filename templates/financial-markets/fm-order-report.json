@@ -1,0 +1,181 @@
+{
+  "SchemaVersion": 2,
+  "Name": "OrderLifecycleReport",
+  "Columns": [
+    {
+      "columnType": "Property",
+      "PropertyPath": "OrderId",
+      "Id": "fd332e7f-846d-41a9-9832-7f297a5f79ce",
+      "Name": "OrderId",
+      "Order": 1,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "OrderId"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "ClOrdId",
+      "Id": "bbb94bce-ca25-4ac7-863d-99ed9d0f06a6",
+      "Name": "ClientOrderId",
+      "Order": 2,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "ClientOrderId"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "Status",
+      "Id": "8b2a1e20-adba-4193-8cc9-c16e7bc179ea",
+      "Name": "Status",
+      "Order": 3,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "Status"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "OrderType",
+      "Id": "8a07f8ee-8825-4802-83e8-7a29f9f062ca",
+      "Name": "OrderType",
+      "Order": 4,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "OrderType"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "LimitPrice",
+      "Id": "c454d426-7b4f-466e-89c1-54e77ea12ac7",
+      "Name": "LimitPrice",
+      "Order": 5,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "UseDefault",
+        "DefaultValue": "MARKET"
+      },
+      "Formatting": {
+        "FormatString": "F2",
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "LimitPrice"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "OrderQty",
+      "Id": "9a4ee7e1-d948-4abf-8edb-9ab4177ef4ca",
+      "Name": "OrderQty",
+      "Order": 6,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "OrderQty"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "CumQty",
+      "Id": "936f2949-240f-44dd-9801-d61d3a86201f",
+      "Name": "CumQty",
+      "Order": 7,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "CumQty"
+    },
+    {
+      "columnType": "Formula",
+      "Expression": "${OrderQty} - ${CumQty}",
+      "Id": "a4b0fa02-a8ea-4a84-b931-0d5f5012a8b0",
+      "Name": "LeavesQty",
+      "Order": 8,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "LeavesQty"
+    }
+  ],
+  "GlobalSeparator": ",",
+  "AutoSortByOrder": true,
+  "PreserveSeparatorForDisabledColumns": false,
+  "Variables": {},
+  "LookupDictionaries": {}
+}

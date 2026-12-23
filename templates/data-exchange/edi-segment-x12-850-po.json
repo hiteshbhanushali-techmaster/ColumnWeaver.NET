@@ -1,0 +1,181 @@
+{
+  "SchemaVersion": 2,
+  "Name": "EdiX12Po1Segment",
+  "Columns": [
+    {
+      "columnType": "FixedText",
+      "Text": "PO1",
+      "Id": "7513bb68-1352-41a6-9fb3-cc21db696c5b",
+      "Name": "SegmentTag",
+      "Order": 1,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "SegmentTag"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "LineNumber",
+      "Id": "f35526c9-766a-48be-84ae-e65128ac78b9",
+      "Name": "LineNumber",
+      "Order": 2,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "LineNumber"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "Quantity",
+      "Id": "0288ade3-dd7d-4794-8fd1-4ebb95bcd635",
+      "Name": "Quantity",
+      "Order": 3,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "Quantity"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "UOM",
+      "Id": "6da048a3-bf77-4b02-8316-ff35df156f2c",
+      "Name": "UOM",
+      "Order": 4,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "UpperCase",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "UOM"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "UnitPrice",
+      "Id": "df04b935-59ff-4efd-975c-64b82a643d74",
+      "Name": "UnitPrice",
+      "Order": 5,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "FormatString": "F2",
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "UnitPrice"
+    },
+    {
+      "columnType": "FixedText",
+      "Text": "PE",
+      "Id": "02bead43-6e8f-46d8-83ff-89f1f83c865e",
+      "Name": "PriceBasis",
+      "Order": 6,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "PriceBasis"
+    },
+    {
+      "columnType": "FixedText",
+      "Text": "VP",
+      "Id": "a54ba015-506f-45cf-8dd4-f719edb6ef43",
+      "Name": "ProductQualifier",
+      "Order": 7,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "ProductQualifier"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "PartNumber",
+      "Id": "3fb3f33c-c6d5-4297-bed1-f61ecd4fa0a3",
+      "Name": "VendorPartNumber",
+      "Order": 8,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "Suffix": "~",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "VendorPartNumber"
+    }
+  ],
+  "GlobalSeparator": "*",
+  "AutoSortByOrder": true,
+  "PreserveSeparatorForDisabledColumns": false,
+  "Variables": {},
+  "LookupDictionaries": {}
+}

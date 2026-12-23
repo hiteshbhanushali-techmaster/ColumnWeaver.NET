@@ -1,0 +1,167 @@
+{
+  "SchemaVersion": 2,
+  "Name": "BankStatementFlattened",
+  "Columns": [
+    {
+      "columnType": "Property",
+      "PropertyPath": "AccountNo",
+      "Id": "455b5970-58fa-4850-b7a9-27dab929f3b5",
+      "Name": "AccountNumber",
+      "Order": 1,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "AccountNumber"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "AccountHolder",
+      "Id": "e45f9c1f-2141-404c-9b74-b288c0ce8a87",
+      "Name": "HolderName",
+      "Order": 2,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "HolderName"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "Txn.Date",
+      "Id": "c67a0e63-bf96-4309-bece-5f48a3b962d1",
+      "Name": "TxnDate",
+      "Order": 3,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "FormatString": "yyyy-MM-dd",
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "TxnDate"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "Txn.Id",
+      "Id": "0def6021-b537-41a0-b358-6ded4ef8ddc1",
+      "Name": "TxnId",
+      "Order": 4,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "TxnId"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "Txn.Description",
+      "Id": "c8e69d06-4d20-4104-bcd0-632f2be17c4a",
+      "Name": "Description",
+      "Order": 5,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "Description"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "Txn.Amount",
+      "Id": "eef65888-44dd-46fc-9e13-4291f24dfe6a",
+      "Name": "Amount",
+      "Order": 6,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "FormatString": "F2",
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "Amount"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "Txn.Balance",
+      "Id": "583a1f3d-6314-4e1d-8951-f91b96161ea4",
+      "Name": "RunningBalance",
+      "Order": 7,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "FormatString": "F2",
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "RunningBalance"
+    }
+  ],
+  "GlobalSeparator": "|",
+  "AutoSortByOrder": true,
+  "PreserveSeparatorForDisabledColumns": false,
+  "Variables": {},
+  "CollectionExpansion": {
+    "CollectionPath": "Transactions",
+    "ItemAlias": "Txn",
+    "EmptyBehavior": "EmitRowWithNulls",
+    "MaxRecordsPerSource": 100000
+  },
+  "LookupDictionaries": {}
+}

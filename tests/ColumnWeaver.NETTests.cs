@@ -81,7 +81,7 @@ namespace ColumnWeaver.NET.Tests
             };
 
             var parser = ColumnWeaverClient.Create(config);
-            var result = parser.Parse(new { Name = (string)null });
+            var result = parser.Parse(new { Name = (string?)null });
 
             Assert.Equal("Unknown", result);
         }

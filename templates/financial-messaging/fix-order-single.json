@@ -1,0 +1,252 @@
+{
+  "SchemaVersion": 2,
+  "Name": "FixNewOrderSingle",
+  "Columns": [
+    {
+      "columnType": "FixedText",
+      "Text": "8=FIX.4.4",
+      "Id": "19a4d5d2-2155-47d3-9759-d796b4af7d21",
+      "Name": "BeginString",
+      "Order": 1,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "BeginString"
+    },
+    {
+      "columnType": "FixedText",
+      "Text": "35=D",
+      "Id": "9c268ab0-23e8-4b0d-977c-b8b8fb8de516",
+      "Name": "MsgType",
+      "Order": 2,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "MsgType"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "SenderId",
+      "Id": "b5c27ebc-9643-4f31-b355-453475d91111",
+      "Name": "SenderCompID",
+      "Order": 3,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "Prefix": "49=",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "SenderCompID"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "TargetId",
+      "Id": "101d66cf-b0bd-49ca-8291-162069db5a58",
+      "Name": "TargetCompID",
+      "Order": 4,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "Prefix": "56=",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "TargetCompID"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "SeqNum",
+      "Id": "b91a7c50-b620-4297-a874-2d22278a5e23",
+      "Name": "MsgSeqNum",
+      "Order": 5,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "Prefix": "34=",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "MsgSeqNum"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "ClOrdId",
+      "Id": "0d02617b-3b1e-49fc-a5f6-56810214a81b",
+      "Name": "ClOrdID",
+      "Order": 6,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "Prefix": "11=",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "ClOrdID"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "Symbol",
+      "Id": "cbba96b1-e8a8-4522-b9f3-1c2776dfccf6",
+      "Name": "Symbol",
+      "Order": 7,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "Prefix": "55=",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "Symbol"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "Side",
+      "Id": "8dd03b2b-c71e-4336-9928-c90efbb9c0c0",
+      "Name": "Side",
+      "Order": 8,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "Prefix": "54=",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "Side"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "Quantity",
+      "Id": "c7ffb46f-41e0-47af-a371-aaed5f0831e5",
+      "Name": "OrderQty",
+      "Order": 9,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "Prefix": "38=",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "OrderQty"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "OrderType",
+      "Id": "c6a0516f-082e-4292-a563-53f0335cdb02",
+      "Name": "OrdType",
+      "Order": 10,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "Prefix": "40=",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "OrdType"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "Price",
+      "Id": "91d9e8ac-47b5-458d-b02d-29b7b72184c7",
+      "Name": "Price",
+      "Order": 11,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "FormatString": "F2",
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "Prefix": "44=",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "Price"
+    }
+  ],
+  "GlobalSeparator": "|",
+  "AutoSortByOrder": true,
+  "PreserveSeparatorForDisabledColumns": false,
+  "Variables": {},
+  "LookupDictionaries": {}
+}

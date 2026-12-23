@@ -1,0 +1,204 @@
+{
+  "SchemaVersion": 2,
+  "Name": "FinancialTradeRecord",
+  "Columns": [
+    {
+      "columnType": "Property",
+      "PropertyPath": "TradeId",
+      "Id": "7cc8aa92-0e12-4f6d-9d83-00f1aa49594c",
+      "Name": "TradeId",
+      "Order": 1,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "TradeId"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "Timestamp",
+      "Id": "161c185d-5929-4211-b861-2e156cf2c983",
+      "Name": "Timestamp",
+      "Order": 2,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "FormatString": "yyyy-MM-dd HH:mm:ss",
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "Timestamp"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "Symbol",
+      "Id": "e4cecc4b-c873-4aad-8f19-aa392e2adf46",
+      "Name": "Symbol",
+      "Order": 3,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "UpperCase",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "Symbol"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "Side",
+      "Id": "027e973f-0f7a-43d0-a884-5cc80d1ddb0d",
+      "Name": "Side",
+      "Order": 4,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "UpperCase",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "Side"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "Quantity",
+      "Id": "0965d17c-353a-4ec2-b718-f10ecd737c50",
+      "Name": "Quantity",
+      "Order": 5,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "Quantity"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "Price",
+      "Id": "2d31c988-5e31-479b-962d-cea018867b4c",
+      "Name": "Price",
+      "Order": 6,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "FormatString": "F2",
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "Price"
+    },
+    {
+      "columnType": "Formula",
+      "Expression": "${Quantity} * ${Price}",
+      "Id": "8c1fd8af-6ab1-4e43-a97f-e524eb966f0c",
+      "Name": "GrossAmount",
+      "Order": 7,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "FormatString": "F2",
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "GrossAmount"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "SettlementDate",
+      "Id": "1d2e296c-fcdc-41e4-906b-3f74be9c413f",
+      "Name": "SettlementDate",
+      "Order": 8,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "FormatString": "yyyy-MM-dd",
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "SettlementDate"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "Counterparty",
+      "Id": "6cda18cf-6096-452c-a29d-1b68a732e2ff",
+      "Name": "Counterparty",
+      "Order": 9,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "Counterparty"
+    }
+  ],
+  "GlobalSeparator": "|",
+  "AutoSortByOrder": true,
+  "PreserveSeparatorForDisabledColumns": false,
+  "Variables": {},
+  "LookupDictionaries": {}
+}

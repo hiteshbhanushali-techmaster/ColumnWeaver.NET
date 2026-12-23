@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <AssemblyName>ColumnWeaver.Testing</AssemblyName>
+    <RootNamespace>ColumnWeaver.Testing</RootNamespace>
+    <Nullable>enable</Nullable>
+    <LangVersion>9.0</LangVersion>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Company>ColumnWeaver</Company>
+    <Product>ColumnWeaver.NET</Product>
+    <Description>Framework-independent test assertion and schema inspection library for ColumnWeaver.NET.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <Version>2.0.0</Version>
+    <PackageVersion>2.0.0</PackageVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ColumnWeaver.NET\ColumnWeaver.NET.csproj" />
+    <ProjectReference Include="..\ColumnWeaver.NET.Core\ColumnWeaver.NET.Core.csproj" />
+    <ProjectReference Include="..\ColumnWeaver.NET.Application\ColumnWeaver.NET.Application.csproj" />
+    <ProjectReference Include="..\ColumnWeaver.NET.Infrastructure\ColumnWeaver.NET.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

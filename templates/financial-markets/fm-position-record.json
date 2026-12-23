@@ -1,0 +1,162 @@
+{
+  "SchemaVersion": 2,
+  "Name": "PortfolioPositionSnapshot",
+  "Columns": [
+    {
+      "columnType": "Property",
+      "PropertyPath": "Account",
+      "Id": "3051ae66-5e12-4dff-8798-de55b3ea04dd",
+      "Name": "Account",
+      "Order": 1,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 10,
+        "PaddingAlignment": "Right",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "Account"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "Symbol",
+      "Id": "0339bfb5-9d5a-4427-80e2-3a8de9f96166",
+      "Name": "Symbol",
+      "Order": 2,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 8,
+        "PaddingAlignment": "Right",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "Symbol"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "Position",
+      "Id": "0938acd7-923f-46d1-a4f8-3b31f4f6dce6",
+      "Name": "Position",
+      "Order": 3,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 8,
+        "PaddingAlignment": "Left",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "Position"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "AvgCost",
+      "Id": "eaf9f852-0e07-4e63-ade3-107ec1fa3edd",
+      "Name": "AvgCost",
+      "Order": 4,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "FormatString": "F2",
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 10,
+        "PaddingAlignment": "Left",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "AvgCost"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "MarketPrice",
+      "Id": "1d7a7c15-3457-4902-a944-1375b5eae93f",
+      "Name": "MarketPrice",
+      "Order": 5,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "FormatString": "F2",
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 10,
+        "PaddingAlignment": "Left",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "MarketPrice"
+    },
+    {
+      "columnType": "Formula",
+      "Expression": "${Position} * ${MarketPrice}",
+      "Id": "44735b13-741b-4ba2-9ece-7faa1690fb19",
+      "Name": "MarketValue",
+      "Order": 6,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "FormatString": "F2",
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 12,
+        "PaddingAlignment": "Left",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "MarketValue"
+    },
+    {
+      "columnType": "Formula",
+      "Expression": "(${MarketPrice} - ${AvgCost}) * ${Position}",
+      "Id": "0a68e14b-a8eb-44cd-8170-05a4f58066c2",
+      "Name": "UnrealizedPnL",
+      "Order": 7,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "FormatString": "F2",
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 12,
+        "PaddingAlignment": "Left",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "UnrealizedPnL"
+    }
+  ],
+  "GlobalSeparator": "",
+  "AutoSortByOrder": true,
+  "PreserveSeparatorForDisabledColumns": false,
+  "Variables": {},
+  "LookupDictionaries": {}
+}

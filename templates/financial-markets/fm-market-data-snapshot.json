@@ -1,0 +1,162 @@
+{
+  "SchemaVersion": 2,
+  "Name": "MarketDataQuoteSnapshot",
+  "Columns": [
+    {
+      "columnType": "Property",
+      "PropertyPath": "Symbol",
+      "Id": "c9671491-9a1b-408e-b3a8-0ab215410aee",
+      "Name": "Symbol",
+      "Order": 1,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "Symbol"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "BidPrice",
+      "Id": "e2a8f5cc-b08a-44f8-83ae-b0254fb91850",
+      "Name": "BidPrice",
+      "Order": 2,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "FormatString": "F4",
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "BidPrice"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "BidSize",
+      "Id": "467800f4-bb0a-43dd-b400-a4e78c8cd20f",
+      "Name": "BidSize",
+      "Order": 3,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "BidSize"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "AskPrice",
+      "Id": "33783f97-2c84-4d49-989f-4b1e1ffcfa50",
+      "Name": "AskPrice",
+      "Order": 4,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "FormatString": "F4",
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "AskPrice"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "AskSize",
+      "Id": "2f5dd241-cd8a-4fab-bef1-8c62a0055a54",
+      "Name": "AskSize",
+      "Order": 5,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "AskSize"
+    },
+    {
+      "columnType": "Formula",
+      "Expression": "${AskPrice} - ${BidPrice}",
+      "Id": "0f04828f-4fa7-4be7-9bb3-def1935a3c0e",
+      "Name": "Spread",
+      "Order": 6,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "FormatString": "F4",
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "Spread"
+    },
+    {
+      "columnType": "Formula",
+      "Expression": "(${BidPrice} + ${AskPrice}) / 2.0",
+      "Id": "69f44382-b07d-4e35-ada5-5ef5dbbf6ddc",
+      "Name": "MidPrice",
+      "Order": 7,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "FormatString": "F4",
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 0,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "MidPrice"
+    }
+  ],
+  "GlobalSeparator": "\t",
+  "AutoSortByOrder": true,
+  "PreserveSeparatorForDisabledColumns": false,
+  "Variables": {},
+  "LookupDictionaries": {}
+}

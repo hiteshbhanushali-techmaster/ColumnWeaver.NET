@@ -1,0 +1,242 @@
+{
+  "SchemaVersion": 2,
+  "Name": "NachaAchEntryDetail",
+  "Columns": [
+    {
+      "columnType": "FixedText",
+      "Text": "6",
+      "Id": "e65123ec-8bad-438d-94e0-88408b1e8c10",
+      "Name": "RecordTypeCode",
+      "Order": 1,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 1,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "RecordTypeCode"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "TxnCode",
+      "Id": "8dcee661-7a60-4a00-9397-c44302ce908b",
+      "Name": "TransactionCode",
+      "Order": 2,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 2,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "TransactionCode"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "RoutingNumber",
+      "Id": "4e005c1f-a630-4a80-888d-e0dcd300077f",
+      "Name": "ReceivingDFI",
+      "Order": 3,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 8,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "ReceivingDFI"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "CheckDigit",
+      "Id": "58684090-8071-4e44-8a0e-6f96cc051160",
+      "Name": "CheckDigit",
+      "Order": 4,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 1,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "CheckDigit"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "AccountNumber",
+      "Id": "4c7b5cc3-0b24-48bd-9199-cf9f3ea7fc8b",
+      "Name": "DFIAccountNumber",
+      "Order": 5,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 17,
+        "PaddingAlignment": "Right",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "DFIAccountNumber"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "AmountInCents",
+      "Id": "578251ae-4215-4fb2-adfc-ad7d0ebf8b4f",
+      "Name": "Amount",
+      "Order": 6,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": "0",
+        "PaddedWidth": 10,
+        "PaddingAlignment": "Left",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "Amount"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "IndividualId",
+      "Id": "367b5468-cef9-433a-aeba-79953bee4a44",
+      "Name": "IndividualId",
+      "Order": 7,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 15,
+        "PaddingAlignment": "Right",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "IndividualId"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "IndividualName",
+      "Id": "ec58850f-f07d-47ed-9fac-8e6ba710273e",
+      "Name": "IndividualName",
+      "Order": 8,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 22,
+        "PaddingAlignment": "Right",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "IndividualName"
+    },
+    {
+      "columnType": "FixedText",
+      "Text": "  ",
+      "Id": "06a5ce7a-bb7f-4513-ab39-45500cb5dc02",
+      "Name": "DiscretionaryData",
+      "Order": 9,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 2,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "DiscretionaryData"
+    },
+    {
+      "columnType": "FixedText",
+      "Text": "0",
+      "Id": "65938c57-5ae8-4c46-9759-8e629dda27b6",
+      "Name": "AddendaIndicator",
+      "Order": 10,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": " ",
+        "PaddedWidth": 1,
+        "PaddingAlignment": "None",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "AddendaIndicator"
+    },
+    {
+      "columnType": "Property",
+      "PropertyPath": "TraceNumber",
+      "Id": "adecc8b6-bdba-492f-b3af-571a9a33a907",
+      "Name": "TraceNumber",
+      "Order": 11,
+      "IsEnabled": true,
+      "NullHandling": {
+        "Strategy": "EmptyString"
+      },
+      "Formatting": {
+        "CasingTransform": "None",
+        "TrimBehavior": "None",
+        "PaddingChar": "0",
+        "PaddedWidth": 15,
+        "PaddingAlignment": "Left",
+        "MaxLength": 0
+      },
+      "ReplacementRules": [],
+      "DisplayName": "TraceNumber"
+    }
+  ],
+  "GlobalSeparator": "",
+  "AutoSortByOrder": true,
+  "PreserveSeparatorForDisabledColumns": false,
+  "Variables": {},
+  "LookupDictionaries": {}
+}
