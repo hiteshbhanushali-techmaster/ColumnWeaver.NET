@@ -22,3 +22,11 @@ BenchmarkDotNet.Artifacts/*.log
 
 # User-specific IDE settings
 *.csproj.user
+
+# Local agent / tool validation artifacts
+.codex/
+
+# Internal phase-review and planning notes (kept locally)
+/docs/feature-audit/V3_*.md
+/docs/feature-audit/DOCUMENTATION_GAPS.md
+/docs/feature-audit/IMPLEMENTATION_SUMMARY.md

@@ -18,7 +18,9 @@ jobs:
       - name: Set up .NET SDK
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 8.0.x
+          dotnet-version: |
+            8.0.x
+            10.0.x
 
       - name: Restore test project and dependencies
         run: dotnet restore tests/ColumnWeaver.NET.Tests.csproj
@@ -28,6 +30,9 @@ jobs:
 
       - name: Test .NET 8
         run: dotnet test tests/ColumnWeaver.NET.Tests.csproj --configuration Release --framework net8.0 --no-restore
+
+      - name: Test .NET 10
+        run: dotnet test tests/ColumnWeaver.NET.Tests.csproj --configuration Release --framework net10.0 --no-restore
 
       - name: Pack NuGet package and symbols
         run: dotnet pack ColumnWeaver.NET/ColumnWeaver.NET.csproj --configuration Release --output artifacts -m:1 --no-restore
