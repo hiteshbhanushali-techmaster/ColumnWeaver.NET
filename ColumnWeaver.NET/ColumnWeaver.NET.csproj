@@ -12,17 +12,17 @@
     <Product>ColumnWeaver.NET</Product>
     <Description>Configurable object-to-record formatting for .NET Framework 4.8 and modern .NET. Reuse one schema-driven engine across customers with property, formula, conditional, custom-function, and fixed-text columns, separators, fixed-width rules, and JSON/XML configuration.</Description>
     <PackageTitle>ColumnWeaver.NET</PackageTitle>
-    <Version>1.0.3-beta</Version>
-    <PackageVersion>1.0.3-beta</PackageVersion>
+    <Version>2.0.0</Version>
+    <PackageVersion>2.0.0</PackageVersion>
     <Authors>Hitesh Bhanushali</Authors>
     <PackageProjectUrl>https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/</PackageProjectUrl>
     <RepositoryUrl>https://github.com/hiteshbhanushali-techmaster/ColumnWeaver.NET</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
-    <PackageLicenseExpression>AGPL-3.0-or-later</PackageLicenseExpression>
-    <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
     <PackageTags>ColumnWeaver.NET;client-specific-formatting;customer-specific-formatting;configurable-data-export;object-to-string;object-to-record;schema-driven-formatting;structured-records;string-formatting;data-transformation;delimited-export;fixed-width;fixed-width-records;financial;trading;trading-data;formula-columns;conditional-columns;custom-functions;JSON-configuration;XML-configuration;batch-processing;net48;netstandard20</PackageTags>
-    <PackageReleaseNotes>Updates the published package readme with current install instructions and clarifies the fit for schema-driven structured records. No runtime API changes.</PackageReleaseNotes>
+    <PackageReleaseNotes>Switches license from AGPL-3.0-or-later to MIT. Adds EnumColumn, LookupColumn, collection expansion, schema migrations, standard function library, and industry templates. Companion packages include DI, ASP.NET Core, CLI, and Testing helpers.</PackageReleaseNotes>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>columnweaver-icon.png</PackageIcon>
     <IncludeSymbols>true</IncludeSymbols>
@@ -44,7 +44,6 @@
   <ItemGroup>
     <None Include="..\README.md" Link="README.md" Pack="true" PackagePath="\" />
     <None Include="..\LICENSE" Link="LICENSE" Pack="true" PackagePath="\" />
-    <None Include="..\COMMERCIAL-LICENSING.md" Link="COMMERCIAL-LICENSING.md" Pack="true" PackagePath="\" />
     <None Include="..\docs\assets\columnweaver-icon.png" Link="columnweaver-icon.png" Pack="true" PackagePath="\" />
   </ItemGroup>
 

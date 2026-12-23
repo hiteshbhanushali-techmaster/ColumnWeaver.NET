@@ -36,7 +36,7 @@ The closest template competitors in this workload are Handlebars.Net and Fluid. 
 
 | Library | Strong fit | Why it can be a better choice | Tradeoff for this use case |
 |---|---|---|---|
-| **ColumnWeaver.NET** | Ordered structured text records from one object model | Schema keeps selection, ordering, conditions, formulas, custom functions, separators, and fixed-width options together; precompiled reuse and batch path | Smaller ecosystem and newer project; AGPL-3.0-or-later may not suit proprietary embedding without a separate agreement |
+| **ColumnWeaver.NET** | Ordered structured text records from one object model | Schema keeps selection, ordering, conditions, formulas, custom functions, separators, and fixed-width options together; precompiled reuse and batch path | Smaller ecosystem and newer project |
 | **Scriban** | Free-form templates, reports, emails, generated files | Rich scripting/template language, Liquid compatibility mode, extensibility, runtime controls | More general and more expressive than a flat record needs; template code must be safely constrained and validated |
 | **SmartFormat** | Named placeholders, lists, pluralization, localization | Small syntax close to `string.Format`; broad format extensions and easy custom extension points | Not a schema-oriented engine for computed columns, dependent fields, or fixed-width records |
 | **Handlebars.Net** | Logic-light views and templates | Compiles templates to IL; compile once and cache for reuse; fast rendering in this harness | Templates express output layout, but are not a first-class column schema or transformation pipeline |
@@ -76,7 +76,7 @@ ColumnWeaver.NET already includes `ParserConfigurationBuilder` for code-authored
 
 ## License and adoption tradeoff
 
-ColumnWeaver.NET is licensed under AGPL-3.0-or-later and its commercial-license scope and pricing are not published. Scriban is BSD-2-Clause; SmartFormat, Handlebars.Net, and Fluid are MIT-licensed according to their project/package metadata. This licensing gap is a concrete adoption disadvantage for companies embedding the library in closed-source products. It is separate from engineering quality and does not mean the AGPL is unsuitable for all users. Before changing licensing, confirm all rights holders and decide whether to retain AGPL, publish complete dual-license terms, or choose another license. This benchmark does not change the project license or provide legal advice.
+ColumnWeaver.NET has transitioned from `AGPL-3.0-or-later` (used on prereleases `1.0.0-beta` through `1.0.3-beta`) to the permissive **MIT License**, matching Handlebars.Net, SmartFormat, and Fluid (while Scriban is BSD-2-Clause). Organizations can now embed ColumnWeaver.NET in proprietary products without a separate commercial agreement.
 
 ## Reproduce
 
