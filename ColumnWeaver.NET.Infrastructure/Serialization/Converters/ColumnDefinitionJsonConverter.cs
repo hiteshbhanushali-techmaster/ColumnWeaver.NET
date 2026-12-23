@@ -51,7 +51,9 @@ namespace ColumnWeaver.NET.Infrastructure.Serialization.Converters
                 ["FixedText"]      = typeof(FixedTextColumn),
                 ["Formula"]        = typeof(FormulaColumn),
                 ["Conditional"]    = typeof(ConditionalColumn),
-                ["CustomFunction"] = typeof(CustomFunctionColumn)
+                ["CustomFunction"] = typeof(CustomFunctionColumn),
+                ["Enum"]           = typeof(EnumColumn),
+                ["Lookup"]         = typeof(LookupColumn)
             };
 
         private static readonly Dictionary<Type, string> ReverseTypeMap =
@@ -61,7 +63,9 @@ namespace ColumnWeaver.NET.Infrastructure.Serialization.Converters
                 [typeof(FixedTextColumn)]     = "FixedText",
                 [typeof(FormulaColumn)]       = "Formula",
                 [typeof(ConditionalColumn)]   = "Conditional",
-                [typeof(CustomFunctionColumn)]= "CustomFunction"
+                [typeof(CustomFunctionColumn)]= "CustomFunction",
+                [typeof(EnumColumn)]          = "Enum",
+                [typeof(LookupColumn)]        = "Lookup"
             };
 
         // -----------------------------------------------------------------

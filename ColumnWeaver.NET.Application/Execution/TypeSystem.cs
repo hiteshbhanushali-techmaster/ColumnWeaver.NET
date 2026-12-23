@@ -269,6 +269,26 @@ namespace ColumnWeaver.NET.Application.Execution
                 case CustomFunctionColumn cfc:
                     return InferFunctionType(cfc, colIdx, sourceType);
 
+                case EnumColumn ec:
+                    if (ec.Format == EnumFormat.NumericValue)
+                    {
+                        if (sourceType != null && !string.IsNullOrWhiteSpace(ec.PropertyPath))
+                        {
+                            var propType = _resolver.ResolveType(sourceType, ec.PropertyPath);
+                            if (propType != null)
+                            {
+                                var underlying = Nullable.GetUnderlyingType(propType) ?? propType;
+                                if (underlying.IsEnum)
+                                    return Enum.GetUnderlyingType(underlying);
+                            }
+                        }
+                        return typeof(int);
+                    }
+                    return typeof(string);
+
+                case LookupColumn _:
+                    return typeof(string);
+
                 default:
                     return typeof(object);
             }

@@ -15,6 +15,25 @@ namespace ColumnWeaver.NET.Core.ParserConfiguration
     /// </remarks>
     public sealed class ParserConfiguration
     {
+        private int _schemaVersion = 2;
+
+        /// <summary>
+        /// Gets or sets the explicit schema version of this configuration.
+        /// Defaults to 2 for newly constructed V3.0 configurations.
+        /// Legacy unversioned configurations deserialize with version 1 via deserialization callbacks.
+        /// </summary>
+        public int SchemaVersion
+        {
+            get => _schemaVersion;
+            set => _schemaVersion = value;
+        }
+
+        [System.Runtime.Serialization.OnDeserializing]
+        private void OnDeserializing(System.Runtime.Serialization.StreamingContext context)
+        {
+            _schemaVersion = 1;
+        }
+
         /// <summary>
         /// Gets or sets the unique name identifying this configuration,
         /// used for logging and diagnostic purposes.
@@ -66,6 +85,54 @@ namespace ColumnWeaver.NET.Core.ParserConfiguration
         }
 
         /// <summary>
+        /// Gets or sets the collection expansion configuration for 1:N row transformations.
+        /// When null, the parser operates in standard 1:1 single-record mode.
+        /// </summary>
+        public CollectionExpansionConfig? CollectionExpansion { get; set; }
+
+        private Dictionary<string, Dictionary<string, string>> _lookupDictionaries =
+            new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// Gets or sets named in-memory lookup dictionaries used by <see cref="Columns.LookupColumn"/>.
+        /// Keys are case-insensitive dictionary identifiers, and all inner dictionaries enforce case-insensitive key lookups.
+        /// </summary>
+        public Dictionary<string, Dictionary<string, string>> LookupDictionaries
+        {
+            get => _lookupDictionaries;
+            set => _lookupDictionaries = NormalizeLookupDictionaries(value);
+        }
+
+        [System.Runtime.Serialization.OnDeserialized]
+        private void OnDeserialized(System.Runtime.Serialization.StreamingContext context)
+        {
+            _lookupDictionaries = NormalizeLookupDictionaries(_lookupDictionaries);
+        }
+
+        /// <summary>
+        /// Normalizes lookup dictionaries ensuring both outer dictionary and all inner dictionaries
+        /// enforce <see cref="StringComparer.OrdinalIgnoreCase"/>.
+        /// </summary>
+        public static Dictionary<string, Dictionary<string, string>> NormalizeLookupDictionaries(
+            Dictionary<string, Dictionary<string, string>>? source)
+        {
+            if (source == null)
+            {
+                return new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
+            }
+
+            var normalized = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
+            foreach (var kvp in source)
+            {
+                if (kvp.Key == null) continue;
+                normalized[kvp.Key] = kvp.Value != null
+                    ? new Dictionary<string, string>(kvp.Value, StringComparer.OrdinalIgnoreCase)
+                    : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            }
+            return normalized;
+        }
+
+        /// <summary>
         /// Creates an independent deep snapshot of this configuration.
         /// </summary>
         public ParserConfiguration Snapshot() => Clone();
@@ -77,13 +144,16 @@ namespace ColumnWeaver.NET.Core.ParserConfiguration
         {
             var copy = new ParserConfiguration
             {
+                SchemaVersion = this.SchemaVersion,
                 Name = this.Name,
                 GlobalSeparator = this.GlobalSeparator,
                 AutoSortByOrder = this.AutoSortByOrder,
                 PreserveSeparatorForDisabledColumns = this.PreserveSeparatorForDisabledColumns,
+                CollectionExpansion = this.CollectionExpansion?.Clone(),
                 Variables = this.Variables != null
                     ? new Dictionary<string, object?>(this.Variables, StringComparer.OrdinalIgnoreCase)
-                    : new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
+                    : new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase),
+                LookupDictionaries = NormalizeLookupDictionaries(this.LookupDictionaries)
             };
 
             if (this.Columns != null)

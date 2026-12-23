@@ -171,6 +171,16 @@ namespace ColumnWeaver.NET.Application.Execution
         /// <summary>
         /// Custom registered function invocation column.
         /// </summary>
-        CustomFunction = 5
+        CustomFunction = 5,
+
+        /// <summary>
+        /// Dedicated enum column.
+        /// </summary>
+        Enum = 6,
+
+        /// <summary>
+        /// Dedicated lookup dictionary column.
+        /// </summary>
+        Lookup = 7
     }
 }

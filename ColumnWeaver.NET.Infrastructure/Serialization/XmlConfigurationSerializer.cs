@@ -59,7 +59,9 @@ namespace ColumnWeaver.NET.Infrastructure.Serialization
             typeof(FixedTextColumn),
             typeof(FormulaColumn),
             typeof(ConditionalColumn),
-            typeof(CustomFunctionColumn)
+            typeof(CustomFunctionColumn),
+            typeof(EnumColumn),
+            typeof(LookupColumn)
         };
 
         // -----------------------------------------------------------------

@@ -81,6 +81,11 @@ namespace ColumnWeaver.NET.Application.Execution
         public IReadOnlyDictionary<string, int> VariableIndexes { get; }
 
         /// <summary>
+        /// Gets a value indicating whether this plan has 1:N collection expansion configured.
+        /// </summary>
+        public bool HasCollectionExpansion { get; }
+
+        /// <summary>
         /// Gets the total number of column slots — the size of the arrays
         /// inside each <see cref="ExecutionContext"/> created by this plan.
         /// </summary>
@@ -102,7 +107,8 @@ namespace ColumnWeaver.NET.Application.Execution
             int                          totalColumnCount,
             object?[]?                   compiledVariables = null,
             IReadOnlyDictionary<string, int>? variableIndexes = null,
-            Func<object?, System.Text.StringBuilder, string>? fastRowExecutor = null)
+            Func<object?, System.Text.StringBuilder, string>? fastRowExecutor = null,
+            bool                         hasCollectionExpansion = false)
         {
             EvaluationOrder                    = evaluationOrder  ?? throw new ArgumentNullException(nameof(evaluationOrder));
             AssemblyOrder                      = assemblyOrder    ?? throw new ArgumentNullException(nameof(assemblyOrder));
@@ -114,6 +120,7 @@ namespace ColumnWeaver.NET.Application.Execution
             CompiledVariables                  = compiledVariables ?? Array.Empty<object?>();
             VariableIndexes                    = variableIndexes ?? new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
             FastRowExecutor                    = fastRowExecutor;
+            HasCollectionExpansion             = hasCollectionExpansion;
         }
 
         // -----------------------------------------------------------------

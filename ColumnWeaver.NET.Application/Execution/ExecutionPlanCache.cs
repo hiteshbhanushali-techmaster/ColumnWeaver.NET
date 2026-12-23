@@ -140,11 +140,49 @@ namespace ColumnWeaver.NET.Application.Execution
 
             sb.Append("CFG:");
             sb.Append(config.Name ?? "");
+            sb.Append("|SV:"); sb.Append(config.SchemaVersion);
             sb.Append("|GS:"); sb.Append(config.GlobalSeparator ?? "");
             sb.Append("|ASS:"); sb.Append(config.AutoSortByOrder);
             sb.Append("|PSD:"); sb.Append(config.PreserveSeparatorForDisabledColumns);
             sb.Append("|ST:"); sb.Append(sourceType?.AssemblyQualifiedName ?? sourceType?.FullName ?? "null");
             sb.Append("|COLS:"); sb.Append(config.Columns?.Count ?? 0);
+
+            if (config.CollectionExpansion != null)
+            {
+                sb.Append("|CE:P:").Append(config.CollectionExpansion.CollectionPath ?? "");
+                sb.Append(";A:").Append(config.CollectionExpansion.ItemAlias ?? "");
+                sb.Append(";B:").Append((int)config.CollectionExpansion.EmptyBehavior);
+                sb.Append(";M:").Append(config.CollectionExpansion.MaxRecordsPerSource);
+            }
+            else
+            {
+                sb.Append("|CE:null");
+            }
+
+            if (config.LookupDictionaries != null && config.LookupDictionaries.Count > 0)
+            {
+                sb.Append("|LD:COUNT:").Append(config.LookupDictionaries.Count);
+                foreach (var dictKvp in config.LookupDictionaries.OrderBy(k => k.Key, StringComparer.OrdinalIgnoreCase))
+                {
+                    sb.Append(";DN:").Append(dictKvp.Key.ToLowerInvariant()).Append("=");
+                    if (dictKvp.Value == null)
+                    {
+                        sb.Append("null");
+                    }
+                    else
+                    {
+                        sb.Append("COUNT:").Append(dictKvp.Value.Count);
+                        foreach (var kvp in dictKvp.Value.OrderBy(k => k.Key, StringComparer.OrdinalIgnoreCase))
+                        {
+                            sb.Append("[").Append(kvp.Key.ToLowerInvariant()).Append("=").Append(kvp.Value ?? "").Append("]");
+                        }
+                    }
+                }
+            }
+            else
+            {
+                sb.Append("|LD:empty");
+            }
 
             if (config.Columns != null)
             {
@@ -255,6 +293,25 @@ namespace ColumnWeaver.NET.Application.Execution
                     sb.Append(";KIND:FixedText;TEXT:"); sb.Append(ft.Text ?? "");
                     break;
 
+                case EnumColumn ec:
+                    sb.Append(";KIND:Enum;PATH:"); sb.Append(ec.PropertyPath ?? "");
+                    sb.Append(";FMT:").Append((int)ec.Format);
+                    sb.Append(";FB:").Append(ec.FallbackValue ?? "");
+                    sb.Append(";VM:");
+                    if (ec.ValueMap != null)
+                    {
+                        foreach (var kvp in ec.ValueMap.OrderBy(k => k.Key, StringComparer.OrdinalIgnoreCase))
+                            sb.Append(kvp.Key.ToLowerInvariant()).Append('=').Append(kvp.Value ?? "").Append(';');
+                    }
+                    break;
+
+                case LookupColumn lc:
+                    sb.Append(";KIND:Lookup;SRC:"); sb.Append(lc.SourcePath ?? "");
+                    sb.Append(";DICT:").Append(lc.LookupDictionaryName ?? "");
+                    sb.Append(";FB:").Append(lc.MissingKeyFallback ?? "");
+                    sb.Append(";BEH:").Append((int)lc.MissingKeyBehavior);
+                    break;
+
                 default:
                     sb.Append(";KIND:Unknown");
                     break;
@@ -327,9 +384,20 @@ namespace ColumnWeaver.NET.Application.Execution
             ulong hash = FNV_OFFSET_BASIS;
 
             hash = HashString(hash, config.Name);
+            hash ^= (ulong)(uint)config.SchemaVersion;
+            hash *= FNV_PRIME;
             hash = HashString(hash, config.GlobalSeparator);
             hash ^= (config.AutoSortByOrder ? 1UL : 0UL) | ((config.PreserveSeparatorForDisabledColumns ? 1UL : 0UL) << 1);
             hash *= FNV_PRIME;
+
+            if (config.CollectionExpansion != null)
+            {
+                hash ^= 0xCEDE; hash *= FNV_PRIME;
+                hash = HashString(hash, config.CollectionExpansion.CollectionPath);
+                hash = HashString(hash, config.CollectionExpansion.ItemAlias);
+                hash ^= (ulong)config.CollectionExpansion.EmptyBehavior; hash *= FNV_PRIME;
+                hash ^= (ulong)(uint)config.CollectionExpansion.MaxRecordsPerSource; hash *= FNV_PRIME;
+            }
 
             if (sourceType != null)
             {
@@ -441,6 +509,32 @@ namespace ColumnWeaver.NET.Application.Execution
                             hash ^= 5; hash *= FNV_PRIME;
                             hash = HashString(hash, ft.Text);
                             break;
+                        case EnumColumn ec:
+                            hash ^= 6; hash *= FNV_PRIME;
+                            hash = HashString(hash, ec.PropertyPath);
+                            hash ^= (ulong)ec.Format; hash *= FNV_PRIME;
+                            if (ec.FallbackValue != null) hash = HashString(hash, ec.FallbackValue);
+                            if (ec.ValueMap != null && ec.ValueMap.Count > 0)
+                            {
+                                hash ^= (ulong)ec.ValueMap.Count; hash *= FNV_PRIME;
+                                ulong vmHash = 0;
+                                foreach (var kvp in ec.ValueMap)
+                                {
+                                    ulong vh = FNV_OFFSET_BASIS;
+                                    vh = HashStringLower(vh, kvp.Key);
+                                    vh = HashString(vh, kvp.Value);
+                                    vmHash ^= vh;
+                                }
+                                hash ^= vmHash; hash *= FNV_PRIME;
+                            }
+                            break;
+                        case LookupColumn lc:
+                            hash ^= 7; hash *= FNV_PRIME;
+                            hash = HashString(hash, lc.SourcePath);
+                            hash = HashString(hash, lc.LookupDictionaryName);
+                            if (lc.MissingKeyFallback != null) hash = HashString(hash, lc.MissingKeyFallback);
+                            hash ^= (ulong)lc.MissingKeyBehavior; hash *= FNV_PRIME;
+                            break;
                     }
                 }
             }
@@ -512,6 +606,39 @@ namespace ColumnWeaver.NET.Application.Execution
                     combinedVarHash ^= vh;
                 }
                 hash ^= combinedVarHash;
+                hash *= FNV_PRIME;
+            }
+
+            // Lookup dictionaries (XOR-combined for deterministic order-independence)
+            var dicts = config.LookupDictionaries;
+            if (dicts != null && dicts.Count > 0)
+            {
+                hash ^= (ulong)dicts.Count;
+                hash *= FNV_PRIME;
+
+                ulong combinedDictHash = 0;
+                foreach (var dictKvp in dicts)
+                {
+                    ulong dh = FNV_OFFSET_BASIS;
+                    dh = HashStringLower(dh, dictKvp.Key);
+                    if (dictKvp.Value != null)
+                    {
+                        dh ^= (ulong)dictKvp.Value.Count;
+                        dh *= FNV_PRIME;
+                        ulong combinedEntryHash = 0;
+                        foreach (var kvp in dictKvp.Value)
+                        {
+                            ulong eh = FNV_OFFSET_BASIS;
+                            eh = HashStringLower(eh, kvp.Key);
+                            eh = HashString(eh, kvp.Value);
+                            combinedEntryHash ^= eh;
+                        }
+                        dh ^= combinedEntryHash;
+                        dh *= FNV_PRIME;
+                    }
+                    combinedDictHash ^= dh;
+                }
+                hash ^= combinedDictHash;
                 hash *= FNV_PRIME;
             }
 

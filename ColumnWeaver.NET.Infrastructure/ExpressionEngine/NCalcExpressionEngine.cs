@@ -194,6 +194,31 @@ namespace ColumnWeaver.NET.Infrastructure.ExpressionEngine
             }
         }
 
+        private static string NormalizeExpression(string expression)
+        {
+            if (string.IsNullOrWhiteSpace(expression)) return expression;
+            var normalized = TokenPattern.Replace(expression, "[$1]");
+            if (IsSimpleDottedPath(normalized))
+                normalized = $"[{normalized}]";
+            return normalized;
+        }
+
+        private static bool IsSimpleDottedPath(string expr)
+        {
+            if (string.IsNullOrWhiteSpace(expr)) return false;
+            if (expr.StartsWith("[") && expr.EndsWith("]")) return false;
+            if (!expr.Contains(".")) return false;
+            bool hasIdentifierChar = false;
+            foreach (char c in expr)
+            {
+                if (!char.IsLetterOrDigit(c) && c != '.' && c != '_')
+                    return false;
+                if (char.IsLetter(c) || c == '_')
+                    hasIdentifierChar = true;
+            }
+            return hasIdentifierChar;
+        }
+
         private static readonly Regex TokenPattern =
             new Regex(@"\$\{([^}]+)\}", RegexOptions.Compiled);
 
@@ -210,7 +235,7 @@ namespace ColumnWeaver.NET.Infrastructure.ExpressionEngine
             {
                 try
                 {
-                    var normalized = TokenPattern.Replace(expr, "[$1]");
+                    var normalized = NormalizeExpression(expr);
                     var ncalc = new Expression(normalized, ExpressionOptions.IgnoreCaseAtBuiltInFunctions);
                     return !ncalc.HasErrors();
                 }
@@ -278,7 +303,8 @@ namespace ColumnWeaver.NET.Infrastructure.ExpressionEngine
         private Expression BuildExpression(string expression, IExecutionContext context)
         {
             // ExpressionOptions.IgnoreCaseAtBuiltInFunctions: function names are case-insensitive.
-            var ncalc = new Expression(expression, ExpressionOptions.IgnoreCaseAtBuiltInFunctions);
+            var normalized = NormalizeExpression(expression);
+            var ncalc = new Expression(normalized, ExpressionOptions.IgnoreCaseAtBuiltInFunctions);
 
             // ── EvaluateParameter: resolves identifiers against the source object ──────
             ncalc.EvaluateParameter += (name, args) =>

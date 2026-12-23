@@ -47,17 +47,36 @@ namespace ColumnWeaver.NET
         /// </summary>
         public bool IsFrozen => _isFrozen;
 
-        internal ColumnWeaverClient(ParserConfiguration configuration, ParserOptions options)
+        internal ColumnWeaverClient(
+            ParserConfiguration configuration,
+            ParserOptions options,
+            Application.Abstractions.ICustomFunctionRegistry? explicitRegistry = null)
         {
             _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
             _options        = options?.Clone() ?? ParserOptions.Default;
 
-            var resolver    = new Infrastructure.PropertyResolution.ReflectionPropertyResolver();
+            // ── 3-Tier Registry Precedence Resolution ────────────────────────────
+            // Tier 1: Explicit parameter to CreateWithRegistry / CreatePrecompiledWithRegistry
+            // Tier 2: ParserOptions.FunctionRegistry property
+            // Tier 3: Default fallback (DefaultFunctionRegistry)
+            var chosenRegistry = explicitRegistry
+                ?? _options.FunctionRegistry
+                ?? new Infrastructure.DefaultFunctionRegistry();
+
+            // ── Defensive Snapshot for DefaultFunctionRegistry ──────────────────
+            // Prevents caller mutations after client creation from causing race conditions or corruption.
+            // Exact DefaultFunctionRegistry instances are snapshotted. Derived subclasses and custom
+            // ICustomFunctionRegistry implementations retain their runtime type and behavior.
+            var finalRegistry = chosenRegistry.GetType() == typeof(Infrastructure.DefaultFunctionRegistry)
+                ? new Infrastructure.DefaultFunctionRegistry((Infrastructure.DefaultFunctionRegistry)chosenRegistry)
+                : chosenRegistry;
+
+            var resolver    = _options.PropertyResolver
+                ?? (Core.Interfaces.IPropertyResolver)new Infrastructure.PropertyResolution.ReflectionPropertyResolver();
             var ncalc      = new Infrastructure.ExpressionEngine.NCalcExpressionEngine(resolver);
             var lambdaEngine = new Infrastructure.ExpressionEngine.LambdaExpressionEngine(ncalc);
-            var registry   = new Infrastructure.DefaultFunctionRegistry();
 
-            _engine = new Application.Engine.CompiledParserEngine(resolver, lambdaEngine, registry);
+            _engine = new Application.Engine.CompiledParserEngine(resolver, lambdaEngine, finalRegistry);
             _engine.Options.DebugMode    = _options.EnableDiagnostics;
             _engine.Options.AllowWarnings = _options.AllowWarnings;
             if (_options.Timeout.HasValue)
@@ -84,6 +103,35 @@ namespace ColumnWeaver.NET
         }
 
         /// <summary>
+        /// Creates a new <see cref="ColumnWeaverClient"/> instance configured with a custom function registry.
+        /// </summary>
+        /// <remarks>
+        /// <b>Registry Precedence &amp; Snapshot Contract:</b>
+        /// <list type="bullet">
+        ///   <item><b>Precedence:</b> The explicit <paramref name="functionRegistry"/> strictly takes precedence over any <see cref="ParserOptions.FunctionRegistry"/> configured on <paramref name="options"/>.</item>
+        ///   <item><b>Snapshot Isolation:</b> If <paramref name="functionRegistry"/> is an exact instance of <see cref="Infrastructure.DefaultFunctionRegistry"/>, an isolated copy is captured at client construction to prevent post-creation external modifications from causing race conditions or state corruption. Derived subclasses and third-party <see cref="Application.Abstractions.ICustomFunctionRegistry"/> implementations are not automatically snapshotted; they retain their original runtime types and must provide thread-safe concurrent reads if used concurrently across multiple threads.</item>
+        ///   <item><b>Lifecycle:</b> All custom functions must be registered before constructing the client. Do not register functions concurrently with client construction, and do not mutate a registry concurrently with active parsing.</item>
+        ///   <item><b>Strict Isolation:</b> Registries are never merged. The selected registry forms the complete function table for execution.</item>
+        /// </list>
+        /// </remarks>
+        /// <param name="configuration">The parser configuration defining columns and behavior.</param>
+        /// <param name="functionRegistry">The custom function registry containing user-defined functions.</param>
+        /// <param name="options">Optional parser options for diagnostics and execution control.</param>
+        /// <returns>A configured <see cref="ColumnWeaverClient"/> instance.</returns>
+        /// <exception cref="ArgumentNullException">Thrown if <paramref name="configuration"/> or <paramref name="functionRegistry"/> is null.</exception>
+        public static ColumnWeaverClient CreateWithRegistry(
+            ParserConfiguration configuration,
+            Application.Abstractions.ICustomFunctionRegistry functionRegistry,
+            ParserOptions? options = null)
+        {
+            if (configuration == null) throw new ArgumentNullException(nameof(configuration));
+            if (functionRegistry == null) throw new ArgumentNullException(nameof(functionRegistry));
+
+            var opts = options != null ? options.Clone() : ParserOptions.Default;
+            return new ColumnWeaverClient(configuration, opts, functionRegistry);
+        }
+
+        /// <summary>
         /// Creates a high-performance precompiled <see cref="ColumnWeaverClient"/> with frozen configuration.
         /// Eliminates repeated configuration fingerprint hashing on every parse call.
         /// </summary>
@@ -99,6 +147,43 @@ namespace ColumnWeaver.NET
             var opts = options != null ? options.Clone() : new ParserOptions();
             opts.IsFrozen = true;
             var client = new ColumnWeaverClient(configuration, opts);
+            if (defaultSourceType != null)
+            {
+                client.Precompile(defaultSourceType);
+            }
+            return client;
+        }
+
+        /// <summary>
+        /// Creates a high-performance precompiled <see cref="ColumnWeaverClient"/> with frozen configuration and a custom function registry.
+        /// </summary>
+        /// <remarks>
+        /// <b>Registry Precedence &amp; Snapshot Contract:</b>
+        /// <list type="bullet">
+        ///   <item><b>Precedence:</b> The explicit <paramref name="functionRegistry"/> strictly takes precedence over any <see cref="ParserOptions.FunctionRegistry"/> configured on <paramref name="options"/>.</item>
+        ///   <item><b>Snapshot Isolation:</b> If <paramref name="functionRegistry"/> is an exact instance of <see cref="Infrastructure.DefaultFunctionRegistry"/>, an isolated copy is captured at client construction. Derived subclasses and third-party implementations retain their runtime types and must provide thread-safe concurrent reads.</item>
+        ///   <item><b>Lifecycle:</b> All custom functions must be registered before constructing the client. Do not register functions concurrently with client construction, and do not mutate a registry concurrently with active parsing.</item>
+        ///   <item><b>Strict Isolation:</b> Registries are never merged.</item>
+        /// </list>
+        /// </remarks>
+        /// <param name="configuration">The parser configuration defining columns and behavior.</param>
+        /// <param name="functionRegistry">The custom function registry containing user-defined functions.</param>
+        /// <param name="defaultSourceType">Optional source object CLR type to compile immediately.</param>
+        /// <param name="options">Optional parser options for diagnostics and execution control.</param>
+        /// <returns>A precompiled, frozen <see cref="ColumnWeaverClient"/> instance.</returns>
+        /// <exception cref="ArgumentNullException">Thrown if <paramref name="configuration"/> or <paramref name="functionRegistry"/> is null.</exception>
+        public static ColumnWeaverClient CreatePrecompiledWithRegistry(
+            ParserConfiguration configuration,
+            Application.Abstractions.ICustomFunctionRegistry functionRegistry,
+            Type? defaultSourceType = null,
+            ParserOptions? options = null)
+        {
+            if (configuration == null) throw new ArgumentNullException(nameof(configuration));
+            if (functionRegistry == null) throw new ArgumentNullException(nameof(functionRegistry));
+
+            var opts = options != null ? options.Clone() : new ParserOptions();
+            opts.IsFrozen = true;
+            var client = new ColumnWeaverClient(configuration, opts, functionRegistry);
             if (defaultSourceType != null)
             {
                 client.Precompile(defaultSourceType);
@@ -157,6 +242,13 @@ namespace ColumnWeaver.NET
         /// <returns>A formatted string assembled from all enabled columns.</returns>
         public string Parse(object input)
         {
+            if (_configuration.CollectionExpansion != null)
+            {
+                throw new InvalidOperationException(
+                    $"The configuration '{_configuration.Name}' has collection expansion configured (1:N cardinality). " +
+                    "It cannot be executed using Parse() or ParseMany(). Call ParseFlattened() or ParseFlattenedMany() instead.");
+            }
+
             if (input == null)
             {
                 var nullResult = _engine.Parse(_configuration, null, null);
@@ -209,6 +301,13 @@ namespace ColumnWeaver.NET
             if (inputs == null)
                 throw new ArgumentNullException(nameof(inputs));
 
+            if (_configuration.CollectionExpansion != null)
+            {
+                throw new InvalidOperationException(
+                    $"The configuration '{_configuration.Name}' has collection expansion configured (1:N cardinality). " +
+                    "It cannot be executed using Parse() or ParseMany(). Call ParseFlattened() or ParseFlattenedMany() instead.");
+            }
+
             if (_isFrozen && _precompiledPlan != null)
             {
                 return _engine.ParseManyWithPlan(_precompiledPlan, inputs);
@@ -218,12 +317,70 @@ namespace ColumnWeaver.NET
         }
 
         /// <summary>
-        /// Validates the configuration without parsing any objects.
+        /// Parses a single input object containing a collection into multiple formatted rows (1:N transformation).
+        /// Requires <see cref="ParserConfiguration.CollectionExpansion"/> to be configured on this client.
         /// </summary>
-        /// <returns>A <see cref="Application.Validation.ValidationResult"/> containing errors and warnings.</returns>
+        /// <param name="source">The parent input object to parse.</param>
+        /// <returns>A lazy, forward-only sequence of formatted strings, one per child collection item.</returns>
+        /// <exception cref="InvalidOperationException">
+        /// Thrown if <see cref="ParserConfiguration.CollectionExpansion"/> is not configured on this client.
+        /// Call <see cref="Parse(object)"/> for standard 1:1 schemas.
+        /// </exception>
+        public IEnumerable<string> ParseFlattened(object? source)
+        {
+            if (_configuration.CollectionExpansion == null)
+            {
+                throw new InvalidOperationException(
+                    $"The configuration '{_configuration.Name}' does not have collection expansion configured. " +
+                    "Call Parse() or ParseMany() for standard 1:1 schemas.");
+            }
+
+            return _engine.ParseFlattened(_configuration, source, _precompiledSourceType);
+        }
+
+        /// <summary>
+        /// Parses multiple input objects with collection flattening into a continuous streaming sequence of rows.
+        /// </summary>
+        /// <param name="sources">The sequence of parent input objects.</param>
+        /// <returns>A lazy, forward-only sequence of formatted strings across all collection items.</returns>
+        /// <exception cref="ArgumentNullException">Thrown if <paramref name="sources"/> is null.</exception>
+        /// <exception cref="InvalidOperationException">
+        /// Thrown if <see cref="ParserConfiguration.CollectionExpansion"/> is not configured on this client.
+        /// Call <see cref="ParseMany(IEnumerable{object})"/> for standard 1:1 schemas.
+        /// </exception>
+        public IEnumerable<string> ParseFlattenedMany(IEnumerable<object?> sources)
+        {
+            if (sources == null)
+                throw new ArgumentNullException(nameof(sources));
+
+            if (_configuration.CollectionExpansion == null)
+            {
+                throw new InvalidOperationException(
+                    $"The configuration '{_configuration.Name}' does not have collection expansion configured. " +
+                    "Call Parse() or ParseMany() for standard 1:1 schemas.");
+            }
+
+            return _engine.ParseFlattenedMany(_configuration, sources, _precompiledSourceType);
+        }
+
+        /// <summary>
+        /// Gets the <see cref="ParserConfiguration"/> defining the column definitions, formats, and expansion behavior for this client.
+        /// </summary>
+        public ParserConfiguration Configuration => _configuration;
+
+        /// <summary>
+        /// Gets a value indicating whether this client has collection expansion (1:N flattening) configured.
+        /// </summary>
+        public bool HasCollectionExpansion => _configuration.CollectionExpansion != null;
+
+        /// <summary>
+        /// Validates the configuration without parsing any objects.
+        /// If this client was precompiled with a default source type, property paths are validated against that type.
+        /// </summary>
+        /// <returns>A validation result containing errors and warnings.</returns>
         public Application.Validation.ValidationResult Validate()
         {
-            return _engine.Validate(_configuration, null);
+            return _engine.Validate(_configuration, _precompiledSourceType);
         }
     }
 }

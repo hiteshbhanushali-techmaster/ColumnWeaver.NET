@@ -65,7 +65,9 @@ namespace ColumnWeaver.NET.Application.Factory
                 new FixedTextColumnEvaluator(),
                 new FormulaColumnEvaluator(expressionEngine),
                 new ConditionalColumnEvaluator(expressionEngine),
-                new CustomFunctionColumnEvaluator(expressionEngine, customFunctionRegistry)
+                new CustomFunctionColumnEvaluator(expressionEngine, customFunctionRegistry),
+                new EnumColumnEvaluator(propertyResolver),
+                new LookupColumnEvaluator(propertyResolver)
             }.AsReadOnly();
         }
 

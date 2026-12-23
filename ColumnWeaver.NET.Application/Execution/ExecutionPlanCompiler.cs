@@ -69,6 +69,10 @@ namespace ColumnWeaver.NET.Application.Execution
             _replacementApplicator = new ReplacementApplicator();
         }
 
+        internal IPropertyResolver Resolver => _resolver;
+        internal IExpressionEngine Engine => _engine;
+        internal ICustomFunctionRegistry? Registry => _registry;
+
         /// <summary>
         /// Compiles the specified configuration into an executable <see cref="ExecutionPlan"/>.
         /// </summary>
@@ -128,7 +132,7 @@ namespace ColumnWeaver.NET.Application.Execution
                 var col   = allColumns[i];
                 var deps  = dependencyIndexes[i];
                 var kind  = ClassifyColumn(col);
-                var del   = CompileDelegate(col, i, deps, variableIndexes, col.OutputType, allColumns, sourceType, nameToIndex, compiledVariables);
+                var del   = CompileDelegate(col, i, deps, variableIndexes, col.OutputType, allColumns, sourceType, nameToIndex, compiledVariables, config.LookupDictionaries);
 
                 nodeByIndex[i] = new ExecutionNode(
                     columnId:            col.Id,
@@ -156,7 +160,7 @@ namespace ColumnWeaver.NET.Application.Execution
                 assemblyOrder = enabledColumns.Select(col => nodeByIndex[IndexOf(allColumns, col)]).ToList().AsReadOnly();
 
             Func<object?, System.Text.StringBuilder, string>? fastRowExecutor = null;
-            if (sourceType != null)
+            if (sourceType != null && CanUseCompiledReflectionAccessors(_resolver))
             {
                 fastRowExecutor = SpecializedPipelineBuilder.TryBuild(
                     config,
@@ -178,7 +182,8 @@ namespace ColumnWeaver.NET.Application.Execution
                 totalColumnCount:                    total > 0 ? total : 1,
                 compiledVariables:                   compiledVariables,
                 variableIndexes:                     variableIndexes,
-                fastRowExecutor:                     fastRowExecutor);
+                fastRowExecutor:                     fastRowExecutor,
+                hasCollectionExpansion:              config.CollectionExpansion != null);
         }
 
         private static ColumnKind ClassifyColumn(ColumnDefinition col) => col switch
@@ -188,6 +193,8 @@ namespace ColumnWeaver.NET.Application.Execution
             FormulaColumn       => ColumnKind.Formula,
             ConditionalColumn   => ColumnKind.Conditional,
             CustomFunctionColumn=> ColumnKind.CustomFunction,
+            EnumColumn          => ColumnKind.Enum,
+            LookupColumn        => ColumnKind.Lookup,
             _                   => ColumnKind.Unknown
         };
 
@@ -261,6 +268,9 @@ namespace ColumnWeaver.NET.Application.Execution
                     foreach (var s in all) if (seen.Add(s)) unique.Add(s);
                     return unique.AsReadOnly();
                 }
+
+                case LookupColumn lc:
+                    return ColumnReferenceParser.ExtractColumnReferences(lc.SourcePath);
 
                 default:
                     return Array.Empty<string>();
@@ -346,7 +356,8 @@ namespace ColumnWeaver.NET.Application.Execution
             List<ColumnDefinition>  allColumns,
             Type?                   sourceType,
             IReadOnlyDictionary<string, int> nameToIndex,
-            IReadOnlyList<object?>  variableValues)
+            IReadOnlyList<object?>  variableValues,
+            IDictionary<string, Dictionary<string, string>>? lookupDictionaries)
         {
             switch (col)
             {
@@ -365,10 +376,186 @@ namespace ColumnWeaver.NET.Application.Execution
                 case CustomFunctionColumn cfc:
                     return CompileCustomFunction(cfc, colIdx, deps, variableIndexes, outputType, allColumns, sourceType);
 
+                case EnumColumn ec:
+                    return CompileEnum(ec, colIdx, outputType, sourceType);
+
+                case LookupColumn lc:
+                    return CompileLookup(lc, colIdx, deps, lookupDictionaries, outputType, sourceType, allColumns, nameToIndex);
+
                 default:
                     throw new InvalidOperationException(
                         $"No delegate compiler for column type '{col.GetType().Name}'.");
             }
+        }
+
+        private Func<ExecutionContext, object?> CompileEnum(
+            EnumColumn ec, int colIdx, Type outputType, Type? sourceType)
+        {
+            var path     = ec.PropertyPath;
+            var resolver = _resolver;
+            var getter   = (sourceType != null && !string.IsNullOrWhiteSpace(path) && CanUseCompiledReflectionAccessors(_resolver))
+                ? PropertyAccessorBuilder.BuildGetter(sourceType, path)
+                : null;
+            var format   = ec.Format;
+            var fallback = ec.FallbackValue;
+            var valueMap = ec.ValueMap;
+
+            return WrapWithPostProcessing(ec, colIdx, colIdx,
+                ctx =>
+                {
+                    var src = ctx.Source;
+                    if (src == null) return null;
+
+                    object? val = null;
+                    if (getter != null)
+                    {
+                        try { val = getter(src); }
+                        catch { return null; }
+                    }
+                    else
+                    {
+                        try { val = resolver.Resolve(src, path); }
+                        catch { return null; }
+                    }
+
+                    if (val == null) return null;
+
+                    switch (format)
+                    {
+                        case EnumFormat.NumericValue:
+                            try
+                            {
+                                var underlyingType = val is Enum
+                                    ? Enum.GetUnderlyingType(val.GetType())
+                                    : (Nullable.GetUnderlyingType(val.GetType()) ?? val.GetType());
+                                return Convert.ChangeType(val, underlyingType, CultureInfo.InvariantCulture);
+                            }
+                            catch
+                            {
+                                return fallback ?? Convert.ToString(val, CultureInfo.InvariantCulture);
+                            }
+
+                        case EnumFormat.CustomMap:
+                            var memberName = val.ToString() ?? string.Empty;
+                            if (valueMap != null && valueMap.TryGetValue(memberName, out var mapped))
+                                return mapped;
+                            return fallback ?? string.Empty;
+
+                        case EnumFormat.Name:
+                        default:
+                            if (val is Enum enumVal)
+                            {
+                                if (Enum.IsDefined(enumVal.GetType(), enumVal))
+                                    return enumVal.ToString();
+                                return fallback ?? enumVal.ToString();
+                            }
+                            return val.ToString() ?? (fallback ?? string.Empty);
+                    }
+                },
+                outputType,
+                ec.NullHandling, ec.Formatting, ec.ReplacementRules);
+        }
+
+        private Func<ExecutionContext, object?> CompileLookup(
+            LookupColumn lc,
+            int colIdx,
+            IReadOnlyList<int> deps,
+            IDictionary<string, Dictionary<string, string>>? lookupDictionaries,
+            Type outputType,
+            Type? sourceType,
+            List<ColumnDefinition> allColumns,
+            IReadOnlyDictionary<string, int> nameToIndex)
+        {
+            var sourcePath = lc.SourcePath;
+            var dictName   = lc.LookupDictionaryName;
+            var fallback   = lc.MissingKeyFallback;
+            var behavior   = lc.MissingKeyBehavior;
+            var resolver   = _resolver;
+
+            Dictionary<string, string>? dict = null;
+            if (lookupDictionaries != null && lookupDictionaries.TryGetValue(dictName, out var d))
+            {
+                dict = d;
+            }
+
+            bool isToken = !string.IsNullOrEmpty(sourcePath) && sourcePath.Trim().StartsWith("${") && sourcePath.Trim().EndsWith("}");
+            string? tokenColName = null;
+            int depColIdx = -1;
+            if (isToken)
+            {
+                var trimmed = sourcePath.Trim();
+                tokenColName = trimmed.Substring(2, trimmed.Length - 3).Trim();
+                if (nameToIndex.TryGetValue(tokenColName, out var foundIdx))
+                {
+                    depColIdx = foundIdx;
+                }
+            }
+
+            var getter = (!isToken && sourceType != null && !string.IsNullOrWhiteSpace(sourcePath) && CanUseCompiledReflectionAccessors(_resolver))
+                ? PropertyAccessorBuilder.BuildGetter(sourceType, sourcePath)
+                : null;
+
+            return WrapWithPostProcessing(lc, colIdx, colIdx,
+                ctx =>
+                {
+                    string? key = null;
+                    if (isToken)
+                    {
+                        if (depColIdx >= 0)
+                        {
+                            key = ctx.GetFormatted(depColIdx);
+                        }
+                        else if (tokenColName != null && ctx.TryGetVariable(tokenColName, out var vVal))
+                        {
+                            key = vVal?.ToString();
+                        }
+                    }
+                    else
+                    {
+                        var src = ctx.Source;
+                        if (src == null) return null;
+
+                        object? val = null;
+                        if (getter != null)
+                        {
+                            try { val = getter(src); }
+                            catch { val = null; }
+                        }
+                        else
+                        {
+                            try { val = resolver.Resolve(src, sourcePath); }
+                            catch { val = null; }
+                        }
+
+                        key = val?.ToString();
+                    }
+
+                    if (dict == null)
+                    {
+                        if (behavior == MissingKeyBehavior.ThrowException)
+                            throw new KeyNotFoundException($"Lookup dictionary '{dictName}' was not found.");
+                        if (behavior == MissingKeyBehavior.EmitEmpty)
+                            return string.Empty;
+                        if (behavior == MissingKeyBehavior.ReturnKey)
+                            return key ?? string.Empty;
+                        return fallback ?? string.Empty;
+                    }
+
+                    if (key == null || !dict.TryGetValue(key, out var mappedValue))
+                    {
+                        if (behavior == MissingKeyBehavior.ThrowException)
+                            throw new KeyNotFoundException($"Key '{key}' was not found in lookup dictionary '{dictName}'.");
+                        if (behavior == MissingKeyBehavior.EmitEmpty)
+                            return string.Empty;
+                        if (behavior == MissingKeyBehavior.ReturnKey)
+                            return key ?? string.Empty;
+                        return fallback ?? string.Empty;
+                    }
+
+                    return mappedValue;
+                },
+                outputType,
+                lc.NullHandling, lc.Formatting, lc.ReplacementRules);
         }
 
         private Func<ExecutionContext, object?> CompileFixedText(
@@ -387,7 +574,7 @@ namespace ColumnWeaver.NET.Application.Execution
             var path     = pc.PropertyPath;
             var resolver = _resolver;
             var srcType  = sourceType;
-            var getter   = srcType != null ? PropertyAccessorBuilder.BuildGetter(srcType, path) : null;
+            var getter   = (srcType != null && CanUseCompiledReflectionAccessors(_resolver)) ? PropertyAccessorBuilder.BuildGetter(srcType, path) : null;
 
             return WrapWithPostProcessing(pc, colIdx, colIdx,
                 ctx =>
@@ -662,7 +849,7 @@ namespace ColumnWeaver.NET.Application.Execution
                         {
                             rawResult = inner(ctx);
                         }
-                        catch (Exception ex) when (ex is not ColumnEvaluationException)
+                        catch (Exception ex) when (ex is not ColumnEvaluationException && ex is not KeyNotFoundException)
                         {
                             throw new ColumnEvaluationException(
                                 col.Id, col.Name,
@@ -692,7 +879,7 @@ namespace ColumnWeaver.NET.Application.Execution
                         {
                             rawResult = inner(ctx);
                         }
-                        catch (Exception ex) when (ex is not ColumnEvaluationException)
+                        catch (Exception ex) when (ex is not ColumnEvaluationException && ex is not KeyNotFoundException)
                         {
                             throw new ColumnEvaluationException(
                                 col.Id, col.Name,
@@ -718,7 +905,7 @@ namespace ColumnWeaver.NET.Application.Execution
                 {
                     rawResult = inner(ctx);
                 }
-                catch (Exception ex) when (ex is not ColumnEvaluationException)
+                catch (Exception ex) when (ex is not ColumnEvaluationException && ex is not KeyNotFoundException)
                 {
                     throw new ColumnEvaluationException(
                         col.Id, col.Name,
@@ -841,6 +1028,34 @@ namespace ColumnWeaver.NET.Application.Execution
             for (int i = 0; i < list.Count; i++)
                 if (ReferenceEquals(list[i], col)) return i;
             return -1;
+        }
+
+        /// <summary>
+        /// Internal optimization guard determining whether compiled reflection property getters and
+        /// the specialized FastRowExecutor can be safely utilized for the configured <paramref name="resolver"/>.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// <b>Safety Guarantee:</b> Compiled property getters compile direct expression tree property accessors
+        /// against CLR properties of <c>sourceType</c>. They must ONLY be used when the active resolver is the
+        /// built-in <c>ReflectionPropertyResolver</c> provided by <c>ColumnWeaver.NET.Infrastructure</c>.
+        /// Any custom or dynamic resolver (e.g., <c>JObjectPropertyResolver</c> or third-party implementations)
+        /// must execute via <see cref="IPropertyResolver.Resolve"/> on every access and must never be bypassed.
+        /// </para>
+        /// <para>
+        /// <b>Implementation Constraint &amp; Limitations:</b> Because <c>ColumnWeaver.NET.Application</c> does not
+        /// reference <c>ColumnWeaver.NET.Infrastructure</c> (Clean Architecture boundary), this check inspects the
+        /// exact full type name and simple assembly name. If assembly names are altered (e.g. through IL merging),
+        /// this check fails closed (returning <c>false</c>, safely falling back to node-based resolver dispatch).
+        /// Third-party resolvers cannot opt into compiled property accessors without a future capability contract.
+        /// </para>
+        /// </remarks>
+        private static bool CanUseCompiledReflectionAccessors(IPropertyResolver resolver)
+        {
+            if (resolver == null) return false;
+            var type = resolver.GetType();
+            return string.Equals(type.FullName, "ColumnWeaver.NET.Infrastructure.PropertyResolution.ReflectionPropertyResolver", StringComparison.Ordinal)
+                && string.Equals(type.Assembly.GetName().Name, "ColumnWeaver.NET.Infrastructure", StringComparison.Ordinal);
         }
     }
 }

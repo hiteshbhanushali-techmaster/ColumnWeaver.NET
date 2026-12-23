@@ -68,7 +68,8 @@ namespace ColumnWeaver.NET.Infrastructure.ExpressionEngine
             {
                 try
                 {
-                    return EvaluatePropertyAccess(expression, context.Source);
+                    if (TryEvaluatePropertyAccess(expression, context.Source, out var val))
+                        return val;
                 }
                 catch
                 {
@@ -90,11 +91,36 @@ namespace ColumnWeaver.NET.Infrastructure.ExpressionEngine
             if (string.IsNullOrWhiteSpace(conditionExpression))
                 throw new ArgumentException("Condition cannot be null or empty.", nameof(conditionExpression));
 
-            var result = EvaluateRaw(conditionExpression, context);
-            if (result is bool b) return b;
+            if (IsSimplePropertyPath(conditionExpression))
+            {
+                try
+                {
+                    if (TryEvaluatePropertyAccess(conditionExpression, context.Source, out var val))
+                    {
+                        if (val is bool b) return b;
+                        if (val != null)
+                        {
+                            try { return Convert.ToBoolean(val); }
+                            catch { return false; }
+                        }
+                        return false;
+                    }
+                }
+                catch
+                {
+                    return _fallback.EvaluateCondition(conditionExpression, context);
+                }
+            }
 
-            try { return Convert.ToBoolean(result); }
-            catch { return _fallback.EvaluateCondition(conditionExpression, context); }
+            var result = EvaluateRaw(conditionExpression, context);
+            if (result is bool bResult) return bResult;
+            if (result != null)
+            {
+                try { return Convert.ToBoolean(result); }
+                catch { }
+            }
+
+            return _fallback.EvaluateCondition(conditionExpression, context);
         }
 
         /// <summary>
@@ -201,20 +227,46 @@ namespace ColumnWeaver.NET.Infrastructure.ExpressionEngine
             return true;
         }
 
-        private static object? EvaluatePropertyAccess(string path, object? source)
+        private static bool TryEvaluatePropertyAccess(string path, object? source, out object? result)
         {
-            if (source == null) return null;
+            result = null;
+            if (source == null || source is Newtonsoft.Json.Linq.JToken)
+                return false;
+
             var segments = path.Split('.');
             object? current = source;
+            Type currentType = source.GetType();
+
             foreach (var seg in segments)
             {
-                if (current == null) return null;
-                var prop = current.GetType().GetProperty(seg,
+                if (string.IsNullOrWhiteSpace(seg))
+                {
+                    result = null;
+                    return false;
+                }
+
+                if (current is Newtonsoft.Json.Linq.JToken)
+                {
+                    result = null;
+                    return false;
+                }
+
+                Type lookupType = current != null ? current.GetType() : currentType;
+                var prop = lookupType.GetProperty(seg,
                     BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
-                if (prop == null) return null;
-                current = prop.GetValue(current);
+
+                if (prop == null)
+                {
+                    result = null;
+                    return false;
+                }
+
+                current = current != null ? prop.GetValue(current) : null;
+                currentType = prop.PropertyType;
             }
-            return current;
+
+            result = current;
+            return true;
         }
 
         private Func<IExecutionContext, object?>? BuildSimplePropertyAccessDelegate(

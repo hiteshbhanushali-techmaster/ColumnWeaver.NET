@@ -102,6 +102,15 @@ namespace ColumnWeaver.NET.Application.Engine
         /// </exception>
         public string Parse(ParserConfiguration config, object? source)
         {
+            if (config == null) throw new ArgumentNullException(nameof(config));
+
+            if (config.CollectionExpansion != null)
+            {
+                throw new InvalidOperationException(
+                    $"The configuration '{config.Name}' has collection expansion configured (1:N cardinality). " +
+                    "It cannot be executed using Parse() or ParseMany(). Call ParseFlattened() or ParseFlattenedMany() instead.");
+            }
+
             ValidateConfiguration(config);
 
             // ── Step 1: Collect non-null columns — single pass, no LINQ ──────────
@@ -210,6 +219,16 @@ namespace ColumnWeaver.NET.Application.Engine
                         throw new ParserConfigurationException(
                             $"Enabled column '{col.Name}' (ConditionalColumn) has an empty " +
                             "ConditionExpression. Set a boolean NCalc expression (e.g., 'IsActive').");
+
+                    case EnumColumn enumCol
+                        when string.IsNullOrWhiteSpace(enumCol.PropertyPath):
+                        throw new ParserConfigurationException(
+                            $"Enabled column '{col.Name}' (EnumColumn) has an empty PropertyPath.");
+
+                    case LookupColumn lookupCol
+                        when string.IsNullOrWhiteSpace(lookupCol.SourcePath):
+                        throw new ParserConfigurationException(
+                            $"Enabled column '{col.Name}' (LookupColumn) has an empty SourcePath.");
                 }
             }
         }

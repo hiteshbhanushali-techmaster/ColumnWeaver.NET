@@ -79,7 +79,7 @@ namespace ColumnWeaver.NET.Application.Execution
             object?[] compiledVariables,
             ICustomFunctionRegistry? registry)
         {
-            if (sourceType == null || config == null || allColumns == null || allColumns.Count == 0)
+            if (sourceType == null || config == null || allColumns == null || allColumns.Count == 0 || config.CollectionExpansion != null)
                 return null;
 
             if (evaluationOrder == null || assemblyOrder == null)
@@ -230,6 +230,77 @@ namespace ColumnWeaver.NET.Application.Execution
                             else
                             {
                                 return null;
+                            }
+                            break;
+
+                        case EnumColumn ec:
+                            if (string.IsNullOrWhiteSpace(ec.PropertyPath))
+                            {
+                                colExpr = Expression.Constant(null, typeof(object));
+                            }
+                            else
+                            {
+                                var rawPropExpr = PropertyAccessorBuilder.BuildPropertyExpression(sourceType, ec.PropertyPath, srcVar);
+                                if (rawPropExpr == null) return null;
+                                var formatEnumMethod = typeof(SpecializedPipelineBuilder).GetMethod(
+                                    nameof(FormatEnum), BindingFlags.Public | BindingFlags.Static)!;
+                                colExpr = Expression.Call(
+                                    formatEnumMethod,
+                                    Expression.Convert(rawPropExpr, typeof(object)),
+                                    Expression.Constant(ec.Format),
+                                    Expression.Constant(ec.ValueMap, typeof(Dictionary<string, string>)),
+                                    Expression.Constant(ec.FallbackValue, typeof(string)));
+                            }
+                            break;
+
+                        case LookupColumn lc:
+                            if (string.IsNullOrWhiteSpace(lc.SourcePath))
+                            {
+                                colExpr = Expression.Constant(null, typeof(object));
+                            }
+                            else
+                            {
+                                Expression keyExpr;
+                                var sPath = lc.SourcePath.Trim();
+                                if (sPath.StartsWith("${") && sPath.EndsWith("}"))
+                                {
+                                    var token = sPath.Substring(2, sPath.Length - 3).Trim();
+                                    if (colExprByName.TryGetValue(token, out var prevColExpr))
+                                    {
+                                        keyExpr = prevColExpr.Type == typeof(string)
+                                            ? prevColExpr
+                                            : Expression.Call(typeof(SpecializedPipelineBuilder).GetMethod(nameof(ConvertToString), BindingFlags.Public | BindingFlags.Static)!, Expression.Convert(prevColExpr, typeof(object)));
+                                    }
+                                    else if (varValuesByName.TryGetValue(token, out var vVal))
+                                    {
+                                        keyExpr = Expression.Constant(vVal?.ToString(), typeof(string));
+                                    }
+                                    else
+                                    {
+                                        return null;
+                                    }
+                                }
+                                else
+                                {
+                                    var propExpr = PropertyAccessorBuilder.BuildPropertyExpression(sourceType, sPath, srcVar);
+                                    if (propExpr == null) return null;
+                                    keyExpr = Expression.Call(typeof(SpecializedPipelineBuilder).GetMethod(nameof(ConvertToString), BindingFlags.Public | BindingFlags.Static)!, Expression.Convert(propExpr, typeof(object)));
+                                }
+
+                                Dictionary<string, string>? dict = null;
+                                if (config.LookupDictionaries != null && config.LookupDictionaries.TryGetValue(lc.LookupDictionaryName, out var d))
+                                    dict = d;
+
+                                var resolveLookupMethod = typeof(SpecializedPipelineBuilder).GetMethod(
+                                    nameof(ResolveLookup), BindingFlags.Public | BindingFlags.Static)!;
+
+                                colExpr = Expression.Call(
+                                    resolveLookupMethod,
+                                    keyExpr,
+                                    Expression.Constant(dict, typeof(Dictionary<string, string>)),
+                                    Expression.Constant(lc.LookupDictionaryName, typeof(string)),
+                                    Expression.Constant(lc.MissingKeyBehavior),
+                                    Expression.Constant(lc.MissingKeyFallback, typeof(string)));
                             }
                             break;
 
@@ -640,6 +711,79 @@ namespace ColumnWeaver.NET.Application.Execution
                 buffer[--pos] = '-';
             }
             sb.Append(buffer, pos, 24 - pos);
+        }
+
+        /// <summary>
+        /// Converts an object to string or returns empty string if null.
+        /// </summary>
+        public static string ConvertToString(object? val) => val?.ToString() ?? string.Empty;
+
+        /// <summary>
+        /// Formats an enum value according to the specified enum format, custom value map, and fallback value.
+        /// </summary>
+        public static string FormatEnum(object? val, EnumFormat format, Dictionary<string, string>? valueMap, string? fallback)
+        {
+            if (val == null) return string.Empty;
+            switch (format)
+            {
+                case EnumFormat.NumericValue:
+                    try
+                    {
+                        var underlying = val is Enum ? Enum.GetUnderlyingType(val.GetType()) : val.GetType();
+                        return Convert.ToString(Convert.ChangeType(val, underlying, CultureInfo.InvariantCulture), CultureInfo.InvariantCulture) ?? (fallback ?? string.Empty);
+                    }
+                    catch
+                    {
+                        return fallback ?? val.ToString() ?? string.Empty;
+                    }
+
+                case EnumFormat.CustomMap:
+                    var name = val.ToString() ?? string.Empty;
+                    if (valueMap != null && valueMap.TryGetValue(name, out var mapped))
+                        return mapped;
+                    return fallback ?? string.Empty;
+
+                case EnumFormat.Name:
+                default:
+                    if (val is Enum e && !Enum.IsDefined(e.GetType(), e) && fallback != null)
+                        return fallback;
+                    return val.ToString() ?? (fallback ?? string.Empty);
+            }
+        }
+
+        /// <summary>
+        /// Resolves a key in a named lookup dictionary according to the specified missing key behavior and fallback value.
+        /// </summary>
+        public static string ResolveLookup(
+            string? key,
+            Dictionary<string, string>? dict,
+            string dictName,
+            MissingKeyBehavior behavior,
+            string? fallback)
+        {
+            if (dict == null)
+            {
+                if (behavior == MissingKeyBehavior.ThrowException)
+                    throw new KeyNotFoundException($"Lookup dictionary '{dictName}' was not found.");
+                if (behavior == MissingKeyBehavior.EmitEmpty)
+                    return string.Empty;
+                if (behavior == MissingKeyBehavior.ReturnKey)
+                    return key ?? string.Empty;
+                return fallback ?? string.Empty;
+            }
+
+            if (key == null || !dict.TryGetValue(key, out var mappedValue))
+            {
+                if (behavior == MissingKeyBehavior.ThrowException)
+                    throw new KeyNotFoundException($"Key '{key}' was not found in lookup dictionary '{dictName}'.");
+                if (behavior == MissingKeyBehavior.EmitEmpty)
+                    return string.Empty;
+                if (behavior == MissingKeyBehavior.ReturnKey)
+                    return key ?? string.Empty;
+                return fallback ?? string.Empty;
+            }
+
+            return mappedValue;
         }
     }
 }

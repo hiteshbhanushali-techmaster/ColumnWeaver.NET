@@ -89,6 +89,37 @@ namespace ColumnWeaver.NET
             => new ParserOptions { CancellationToken = cancellationToken };
 
         /// <summary>
+        /// Gets or sets an optional custom function registry used to evaluate custom function columns.
+        /// When null, <see cref="Infrastructure.DefaultFunctionRegistry"/> is used by default.
+        /// </summary>
+        /// <remarks>
+        /// <list type="bullet">
+        ///   <item><b>Precedence:</b> If an explicit <see cref="Application.Abstractions.ICustomFunctionRegistry"/>
+        ///   is passed to <see cref="ColumnWeaverClient.CreateWithRegistry"/> or <see cref="ColumnWeaverClient.CreatePrecompiledWithRegistry"/>,
+        ///   that explicit parameter takes precedence over this property.</item>
+        ///   <item><b>Snapshot Isolation:</b> Exact <see cref="Infrastructure.DefaultFunctionRegistry"/> instances are snapshotted
+        ///   at client creation. Subclasses and custom implementations are not automatically snapshotted and must provide safe concurrent reads.</item>
+        ///   <item><b>Lifecycle:</b> Register all functions before constructing the client. Do not mutate the registry concurrently with client construction or parsing.</item>
+        /// </list>
+        /// </remarks>
+        public Application.Abstractions.ICustomFunctionRegistry? FunctionRegistry { get; set; }
+
+        /// <summary>
+        /// Gets or sets an optional custom property resolver used to resolve property paths on source objects.
+        /// When null, <see cref="Infrastructure.PropertyResolution.ReflectionPropertyResolver"/> is used by default.
+        /// </summary>
+        /// <remarks>
+        /// <list type="bullet">
+        ///   <item><b>Default Behavior:</b> When null, standard reflection-based property resolution is used, inspecting public CLR properties.</item>
+        ///   <item><b>Custom Resolvers:</b> Consumers can inject custom implementations of <see cref="Core.Interfaces.IPropertyResolver"/>,
+        ///   such as <see cref="Infrastructure.PropertyResolution.JObjectPropertyResolver"/> for dynamic JSON objects, or custom dictionary/DOM resolvers.</item>
+        ///   <item><b>Lifecycle &amp; Thread Safety:</b> A custom resolver instance is retained by the client for its entire lifetime.
+        ///   Custom resolver implementations must be thread-safe for concurrent read access across multiple worker threads during parsing.</item>
+        /// </list>
+        /// </remarks>
+        public Core.Interfaces.IPropertyResolver? PropertyResolver { get; set; }
+
+        /// <summary>
         /// Creates a deep copy of this <see cref="ParserOptions"/> instance.
         /// </summary>
         public ParserOptions Clone()
@@ -99,7 +130,9 @@ namespace ColumnWeaver.NET
                 AllowWarnings = this.AllowWarnings,
                 Timeout = this.Timeout,
                 IsFrozen = this.IsFrozen,
-                CancellationToken = this.CancellationToken
+                CancellationToken = this.CancellationToken,
+                FunctionRegistry = this.FunctionRegistry,
+                PropertyResolver = this.PropertyResolver
             };
         }
     }

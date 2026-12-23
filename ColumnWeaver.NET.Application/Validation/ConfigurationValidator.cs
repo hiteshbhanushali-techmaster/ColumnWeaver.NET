@@ -28,10 +28,10 @@ namespace ColumnWeaver.NET.Application.Validation
         /// <returns>A <see cref="ValidationResult"/> containing errors, warnings, and informational diagnostics.</returns>
         public static ValidationResult Validate(
             ParserConfiguration      config,
-            Type?                    sourceType,
-            IPropertyResolver?       resolver,
-            IExpressionEngine?       engine,
-            ICustomFunctionRegistry? registry)
+            Type?                    sourceType = null,
+            IPropertyResolver?       resolver = null,
+            IExpressionEngine?       engine = null,
+            ICustomFunctionRegistry? registry = null)
         {
             if (config == null) throw new ArgumentNullException(nameof(config));
 
@@ -114,6 +114,59 @@ namespace ColumnWeaver.NET.Application.Validation
                 }
             }
 
+            if (config.CollectionExpansion != null)
+            {
+                var ce = config.CollectionExpansion;
+                if (string.IsNullOrWhiteSpace(ce.CollectionPath))
+                {
+                    errors.Add(ValidationError.Error(
+                        "CollectionExpansion", "EMPTY_COLLECTION_PATH",
+                        "CollectionExpansion.CollectionPath cannot be null or empty."));
+                }
+
+                var idRegex = new System.Text.RegularExpressions.Regex(@"^[a-zA-Z_][a-zA-Z0-9_]*$");
+                if (string.IsNullOrWhiteSpace(ce.ItemAlias) || !idRegex.IsMatch(ce.ItemAlias))
+                {
+                    errors.Add(ValidationError.Error(
+                        "CollectionExpansion", "INVALID_ITEM_ALIAS",
+                        $"CollectionExpansion.ItemAlias '{ce.ItemAlias}' is not a valid identifier."));
+                }
+
+                if (ce.MaxRecordsPerSource <= 0)
+                {
+                    errors.Add(ValidationError.Error(
+                        "CollectionExpansion", "INVALID_MAX_RECORDS",
+                        "CollectionExpansion.MaxRecordsPerSource must be greater than zero."));
+                }
+
+                if (!Enum.IsDefined(typeof(EmptyCollectionBehavior), ce.EmptyBehavior))
+                {
+                    errors.Add(ValidationError.Error(
+                        "CollectionExpansion", "INVALID_EMPTY_BEHAVIOR",
+                        "CollectionExpansion.EmptyBehavior is not a valid enum value."));
+                }
+            }
+
+            if (config.LookupDictionaries != null)
+            {
+                foreach (var kvp in config.LookupDictionaries)
+                {
+                    if (string.IsNullOrWhiteSpace(kvp.Key))
+                    {
+                        errors.Add(ValidationError.Error(
+                            "LookupDictionaries", "EMPTY_LOOKUP_DICT_NAME",
+                            "Lookup dictionary name cannot be null or empty."));
+                    }
+
+                    if (kvp.Value == null)
+                    {
+                        errors.Add(ValidationError.Error(
+                            "LookupDictionaries", "NULL_LOOKUP_DICTIONARY",
+                            $"Lookup dictionary '{kvp.Key}' cannot be null."));
+                    }
+                }
+            }
+
             var nameIndex = BuildNameIndex(config);
 
             foreach (var col in config.Columns)
@@ -121,7 +174,7 @@ namespace ColumnWeaver.NET.Application.Validation
                 if (col == null || !col.IsEnabled) continue;
 
                 ValidateColumnFields(
-                    col, sourceType, resolver, engine, registry,
+                    col, config, sourceType, resolver, engine, registry,
                     nameIndex, errors, warnings, infos);
             }
 
@@ -153,6 +206,7 @@ namespace ColumnWeaver.NET.Application.Validation
 
         private static void ValidateColumnFields(
             ColumnDefinition         col,
+            ParserConfiguration      config,
             Type?                    sourceType,
             IPropertyResolver?       resolver,
             IExpressionEngine?       engine,
@@ -165,7 +219,7 @@ namespace ColumnWeaver.NET.Application.Validation
             switch (col)
             {
                 case PropertyColumn pc:
-                    ValidatePropertyColumn(pc, sourceType, resolver, errors, warnings);
+                    ValidatePropertyColumn(pc, config, sourceType, resolver, errors, warnings);
                     break;
 
                 case FormulaColumn fc:
@@ -187,6 +241,14 @@ namespace ColumnWeaver.NET.Application.Validation
                             "FixedTextColumn.Text is empty."));
                     break;
 
+                case EnumColumn ec:
+                    ValidateEnumColumn(ec, config, sourceType, resolver, errors, warnings);
+                    break;
+
+                case LookupColumn lc:
+                    ValidateLookupColumn(lc, config, nameIndex, errors, warnings);
+                    break;
+
                 default:
                     warnings.Add(ValidationError.Warning(
                         col.DisplayName, "UNKNOWN_COLUMN_TYPE",
@@ -195,8 +257,90 @@ namespace ColumnWeaver.NET.Application.Validation
             }
         }
 
+        private static void ValidateEnumColumn(
+            EnumColumn            col,
+            ParserConfiguration   config,
+            Type?                sourceType,
+            IPropertyResolver?   resolver,
+            List<ValidationError> errors,
+            List<ValidationError> warnings)
+        {
+            if (string.IsNullOrWhiteSpace(col.PropertyPath))
+            {
+                errors.Add(ValidationError.Error(
+                    col.DisplayName, "EMPTY_PROPERTY_PATH",
+                    "EnumColumn.PropertyPath cannot be null or empty."));
+                return;
+            }
+
+            if (!Enum.IsDefined(typeof(EnumFormat), col.Format))
+            {
+                errors.Add(ValidationError.Error(
+                    col.DisplayName, "INVALID_ENUM_FORMAT",
+                    "EnumColumn.Format is not a valid enum value."));
+            }
+
+            if (col.Format == EnumFormat.CustomMap && (col.ValueMap == null || col.ValueMap.Count == 0))
+            {
+                errors.Add(ValidationError.Error(
+                    col.DisplayName, "EMPTY_ENUM_VALUE_MAP",
+                    "EnumColumn.ValueMap cannot be empty when Format is CustomMap."));
+            }
+
+            if (sourceType != null && resolver != null && !col.PropertyPath.StartsWith("${", StringComparison.OrdinalIgnoreCase) && !IsCollectionItemPath(col.PropertyPath, config))
+            {
+                if (!resolver.CanResolve(sourceType, col.PropertyPath))
+                {
+                    errors.Add(ValidationError.Error(
+                        col.DisplayName, "INVALID_PROPERTY_PATH",
+                        $"Property path '{col.PropertyPath}' cannot be resolved on type '{sourceType.Name}'."));
+                }
+            }
+        }
+
+        private static void ValidateLookupColumn(
+            LookupColumn          col,
+            ParserConfiguration   config,
+            HashSet<string>       nameIndex,
+            List<ValidationError> errors,
+            List<ValidationError> warnings)
+        {
+            if (string.IsNullOrWhiteSpace(col.SourcePath))
+            {
+                errors.Add(ValidationError.Error(
+                    col.DisplayName, "EMPTY_SOURCE_PATH",
+                    "LookupColumn.SourcePath cannot be null or empty."));
+            }
+
+            if (string.IsNullOrWhiteSpace(col.LookupDictionaryName))
+            {
+                errors.Add(ValidationError.Error(
+                    col.DisplayName, "EMPTY_LOOKUP_DICT_NAME",
+                    "LookupColumn.LookupDictionaryName cannot be null or empty."));
+            }
+            else if (config.LookupDictionaries == null || !config.LookupDictionaries.ContainsKey(col.LookupDictionaryName))
+            {
+                warnings.Add(ValidationError.Warning(
+                    col.DisplayName, "LOOKUP_DICT_NOT_FOUND",
+                    $"Lookup dictionary '{col.LookupDictionaryName}' was not found in configuration."));
+            }
+
+            if (!Enum.IsDefined(typeof(MissingKeyBehavior), col.MissingKeyBehavior))
+            {
+                errors.Add(ValidationError.Error(
+                    col.DisplayName, "INVALID_MISSING_KEY_BEHAVIOR",
+                    "LookupColumn.MissingKeyBehavior is not a valid enum value."));
+            }
+
+            if (!string.IsNullOrWhiteSpace(col.SourcePath))
+            {
+                ValidateColumnReferences(col.DisplayName, col.SourcePath, nameIndex, errors);
+            }
+        }
+
         private static void ValidatePropertyColumn(
             PropertyColumn        col,
+            ParserConfiguration   config,
             Type?                sourceType,
             IPropertyResolver?   resolver,
             List<ValidationError> errors,
@@ -207,6 +351,11 @@ namespace ColumnWeaver.NET.Application.Validation
                 errors.Add(ValidationError.Error(
                     col.DisplayName, "MISSING_FIELD",
                     "PropertyColumn.PropertyPath cannot be null or empty."));
+                return;
+            }
+
+            if (col.PropertyPath.StartsWith("${", StringComparison.OrdinalIgnoreCase) || IsCollectionItemPath(col.PropertyPath, config))
+            {
                 return;
             }
 
@@ -376,7 +525,14 @@ namespace ColumnWeaver.NET.Application.Validation
             var refs = ColumnReferenceParser.ExtractColumnReferences(expression);
             foreach (var refName in refs)
             {
-                if (!nameIndex.Contains(refName))
+                var rootRef = refName;
+                int dotIdx = refName.IndexOf('.');
+                if (dotIdx > 0)
+                {
+                    rootRef = refName.Substring(0, dotIdx).Trim();
+                }
+
+                if (!nameIndex.Contains(refName) && !nameIndex.Contains(rootRef))
                     errors.Add(ValidationError.Error(
                         columnName, "UNKNOWN_COLUMN_REF",
                         $"Expression references '${{{refName}}}' but no enabled column or variable " +
@@ -401,7 +557,18 @@ namespace ColumnWeaver.NET.Application.Validation
                     if (!string.IsNullOrWhiteSpace(paramName)) index.Add(paramName);
                 }
             }
+            if (config.CollectionExpansion != null && !string.IsNullOrWhiteSpace(config.CollectionExpansion.ItemAlias))
+            {
+                index.Add(config.CollectionExpansion.ItemAlias);
+            }
             return index;
+        }
+        private static bool IsCollectionItemPath(string path, ParserConfiguration? config)
+        {
+            if (config?.CollectionExpansion == null || string.IsNullOrWhiteSpace(path)) return false;
+            var alias = string.IsNullOrWhiteSpace(config.CollectionExpansion.ItemAlias) ? "Item" : config.CollectionExpansion.ItemAlias;
+            return path.StartsWith(alias + ".", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(path, alias, StringComparison.OrdinalIgnoreCase);
         }
     }
 }
