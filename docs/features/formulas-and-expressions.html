@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Evaluate dynamic arithmetic, cross-column calculations, and typed configuration variables in C# with ColumnWeaver.NET's compiled expression engine.">
+  <meta name="author" content="Hitesh Bhanushali">
+  <meta name="keywords" content="C# Expression-Based Mapping, Dynamic Formula Evaluation C#, Object to String Calculations .NET, NCalc expression engine C#, LINQ expression trees, compiled formula column">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Formula Columns & Expression Engine in C# | ColumnWeaver.NET">
+  <meta property="og:description" content="Compile dynamic formulas, chain column dependencies, and inject configuration variables with sub-microsecond latency in ColumnWeaver.NET.">
+  <meta property="og:url" content="https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/features/formulas-and-expressions.html">
+  <meta property="og:image" content="https://raw.githubusercontent.com/hiteshbhanushali-techmaster/ColumnWeaver.NET/main/docs/assets/columnweaver-mark.png">
+  <link rel="canonical" href="https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/features/formulas-and-expressions.html">
+  <title>Formula Columns &amp; Expression Engine in C# | ColumnWeaver.NET</title>
+  <link rel="icon" type="image/png" sizes="128x128" href="../assets/columnweaver-icon.png">
+  <style>
+    :root { color-scheme:dark; --bg:#0b1020; --panel:#121a30; --line:#263452; --text:#edf4ff; --muted:#aab8d2; --cyan:#58d8ed; --blue:#7b9cff; --amber:#ffc879; }
+    * { box-sizing:border-box }
+    body { margin:0; background:radial-gradient(ellipse at 50% -20%,#233761 0,transparent 55%),var(--bg); color:var(--text); font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif }
+    a { color:var(--cyan) }
+    .wrap { width:min(1000px,calc(100% - 36px)); margin:auto }
+    header { padding:32px 0 24px; border-bottom:1px solid var(--line) }
+    nav { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:20px }
+    nav .brand { display:flex; align-items:center; color:var(--text); text-decoration:none; font-weight:700 }
+    nav .brand img { width:36px; height:36px; margin-right:10px; border-radius:8px }
+    nav .links { display:flex; flex-wrap:wrap; gap:16px }
+    nav .links a { color:var(--muted); text-decoration:none; font-size:.92rem }
+    nav .links a:hover { color:var(--text) }
+    .breadcrumbs { font-size:.85rem; color:var(--muted); margin-bottom:16px }
+    .breadcrumbs a { color:var(--muted); text-decoration:none }
+    .eyebrow { color:var(--cyan); font-weight:700; letter-spacing:.12em; text-transform:uppercase; font-size:.78rem }
+    h1 { margin:10px 0; font-size:clamp(2rem,4.5vw,3rem); line-height:1.15; letter-spacing:-.03em }
+    h2 { margin:38px 0 16px; font-size:1.55rem; letter-spacing:-.02em; border-bottom:1px solid var(--line); padding-bottom:8px }
+    h3 { margin:24px 0 8px; font-size:1.18rem }
+    p,li { color:var(--muted) }
+    strong { color:var(--text) }
+    code,pre { font-family:ui-monospace,SFMono-Regular,Consolas,monospace }
+    code { color:#d9e9ff; background:rgba(255,255,255,.06); padding:2px 6px; border-radius:4px; font-size:.9em }
+    pre { overflow:auto; padding:18px; background:#080d19; border:1px solid var(--line); border-radius:10px; color:#d9e9ff; font-size:.92rem; line-height:1.5 }
+    pre code { background:transparent; padding:0; border-radius:0 }
+    .callout { padding:18px 20px; background:var(--panel); border:1px solid var(--line); border-radius:12px; margin:20px 0 }
+    .meta-box { display:flex; flex-wrap:wrap; gap:18px; margin:20px 0; padding:14px 18px; background:rgba(22,33,59,.5); border:1px solid var(--line); border-radius:10px; font-size:.88rem; color:var(--muted) }
+    .meta-box span strong { color:var(--cyan) }
+    footer { padding:42px 0; border-top:1px solid var(--line); margin-top:60px; color:var(--muted); font-size:.9rem }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@type":"TechArticle",
+    "headline":"Formula Columns & Expression Engine in C# with ColumnWeaver.NET",
+    "description":"How to compile mathematical and string formulas, chain column dependencies, and inject configuration variables in .NET.",
+    "author":{"@type":"Person","name":"Hitesh Bhanushali"},
+    "programmingLanguage":"C#",
+    "dependencies":"ColumnWeaver.NET (>= 1.0.3-beta)"
+  }
+  </script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <nav aria-label="Main navigation">
+        <a class="brand" href="../index.html"><img src="../assets/columnweaver-icon.png" alt="ColumnWeaver.NET icon"><strong>ColumnWeaver.NET</strong></a>
+        <div class="links">
+          <a href="../index.html">Home</a>
+          <a href="../features.html">Features Hub</a>
+          <a href="../questions.html">FAQ</a>
+          <a href="https://github.com/hiteshbhanushali-techmaster/ColumnWeaver.NET">GitHub</a>
+          <a href="https://www.nuget.org/packages/ColumnWeaver.NET/">NuGet</a>
+        </div>
+      </nav>
+      <div class="breadcrumbs"><a href="../index.html">Home</a> &gt; <a href="../features.html">Features</a> &gt; <span>Formulas &amp; Expressions</span></div>
+      <div class="eyebrow">Advanced Transformation Engine</div>
+      <h1>Formula Columns &amp; Expression Engine in C#</h1>
+      <p class="lead">Execute calculated columns at runtime with compiled LINQ expression trees, automatic cross-column dependency resolution, typed parameter binding, and robust NCalc runtime fallbacks.</p>
+      <div class="meta-box">
+        <span><strong>Status:</strong> IMPLEMENTED</span>
+        <span><strong>Target Frameworks:</strong> .NET Standard 2.0 (.NET 6/8/9+), .NET Framework 4.8</span>
+        <span><strong>Package:</strong> ColumnWeaver.NET 1.0.3-beta</span>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <h2>Two-Tier Execution Engine</h2>
+    <p>ColumnWeaver.NET features a high-performance, two-tier execution pipeline designed to deliver near-native C# speeds while maintaining flexible runtime configurability:</p>
+    <ol>
+      <li><strong>Tier 1 — Compiled Fast Path (<code>CompiledExpressionBuilder</code>):</strong> Common arithmetic operators (<code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>%</code>), logical comparisons, and string concatenations are parsed using a recursive-descent parser and compiled directly into LINQ Expression Tree delegates. These execute in approximately <strong>281 ns</strong> with only <strong>80 bytes</strong> allocated per record.</li>
+      <li><strong>Tier 2 — NCalc Fallback Runtime:</strong> For expressions containing advanced mathematical functions (e.g. <code>Abs</code>, <code>Round</code>, <code>Ceiling</code>, <code>Floor</code>, <code>Pow</code>, <code>Sqrt</code>, <code>Log</code>) or complex nested conditionals, the engine delegates to NCalc 7.2.0.</li>
+    </ol>
+
+    <h2>Cross-Column Dependencies (<code>${ColumnName}</code>)</h2>
+    <p>Formulas can reference the results of earlier columns using the <code>${ColumnName}</code> syntax. The engine uses <code>DependencyResolver</code> to construct a Directed Acyclic Graph (DAG) and sort columns topologically using DFS post-order traversal before execution.</p>
+    <div class="callout">
+      <strong>Cycle Detection:</strong> If a circular dependency is introduced (e.g., Column A depends on Column B and Column B depends on Column A), <code>ConfigurationValidator</code> detects the cycle during pre-execution validation and reports an error before any records are parsed.
+    </div>
+
+    <h2>Variable Store Integration (<code>${VariableName}</code>)</h2>
+    <p>External environment-specific parameters (such as tax rates, currency codes, or discount tiers) should not be hard-coded into expression strings. <code>ParserConfiguration.Variables</code> provides a case-insensitive dictionary of typed variables injected directly into the expression context:</p>
+    <ul>
+      <li>Variables are bound as <strong>typed parameters</strong> rather than string replacements, preventing string corruption and SQL/expression injection issues.</li>
+      <li>Variable values can be numbers, booleans, strings with quotes/symbols (e.g., <code>O'Reilly &amp; Sons</code>), or nulls.</li>
+    </ul>
+
+    <h2>Working C# Code Example</h2>
+    <pre><code>using System;
+using ColumnWeaver.NET;
+using ColumnWeaver.NET.Core.Columns;
+using ColumnWeaver.NET.Core.Models;
+using ColumnWeaver.NET.Core.ParserConfiguration;
+
+// 1. Configure schema with dependent formulas and variables
+var config = new ParserConfiguration
+{
+    GlobalSeparator = " | ",
+    Variables =
+    {
+        ["TaxRate"]  = 0.18,  // 18% GST
+        ["Discount"] = 50.0   // Flat 50 rebate
+    },
+    Columns =
+    {
+        new PropertyColumn { Name = "Product",  PropertyPath = "Product",  Order = 1 },
+        new PropertyColumn { Name = "Price",    PropertyPath = "UnitPrice", Order = 2 },
+        new PropertyColumn { Name = "Quantity", PropertyPath = "Quantity",  Order = 3 },
+
+        // Calculate Subtotal from properties
+        new FormulaColumn
+        {
+            Name       = "Subtotal",
+            Expression = "Price * Quantity",
+            Formatting = new FormattingOptions { FormatString = "F2" },
+            Order      = 4
+        },
+
+        // Calculate Tax referencing ${Subtotal} and variable ${TaxRate}
+        new FormulaColumn
+        {
+            Name       = "Tax",
+            Expression = "${Subtotal} * ${TaxRate}",
+            Formatting = new FormattingOptions { FormatString = "F2" },
+            Order      = 5
+        },
+
+        // Calculate Net Total referencing ${Subtotal}, ${Tax}, and ${Discount}
+        new FormulaColumn
+        {
+            Name       = "NetTotal",
+            Expression = "(${Subtotal} + ${Tax}) - ${Discount}",
+            Formatting = new FormattingOptions { FormatString = "F2" },
+            Order      = 6
+        }
+    }
+};
+
+var client = ColumnWeaverClient.CreatePrecompiled(config);
+
+var order = new { Product = "Enterprise Router", UnitPrice = 500.0, Quantity = 2 };
+string output = client.Parse(order);
+
+Console.WriteLine(output);
+// Output: Enterprise Router | 500.00 | 2 | 1000.00 | 180.00 | 1130.00</code></pre>
+
+    <h2>Related Guides &amp; Documentation</h2>
+    <ul>
+      <li><a href="conditional-transformations.html">Conditional Mapping &amp; Business Rules</a></li>
+      <li><a href="custom-functions.html">Registering Custom C# Functions</a></li>
+      <li><a href="fluent-builder.html">Fluent Configuration Builder API</a></li>
+      <li><a href="../questions.html">Frequently Asked Questions &amp; Formatter Comparison</a></li>
+    </ul>
+  </main>
+  <footer>
+    <div class="wrap">
+      <p>&copy; 2026 Hitesh Bhanushali. Licensed under the MIT License.</p>
+      <p><a href="https://github.com/hiteshbhanushali-techmaster/ColumnWeaver.NET">GitHub Source</a> · <a href="https://www.nuget.org/packages/ColumnWeaver.NET/">NuGet Package (1.0.3-beta)</a></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -25,9 +25,12 @@ The core problem it solves: teams often duplicate or rewrite hard-coded string-f
 - Expressions support depends on expression type and engine; compiled execution and NCalc fallback have different capabilities/costs.
 - A matched .NET 8 five-field benchmark measured ColumnWeaver at 250 ns / 128 B per row and 3.348 ms / 1.50 MB for 10,000 rows; Handlebars.Net at 706 ns / 200 B and 8.182 ms / 2.45 MB; Fluid at 890 ns / 688 B and 8.993 ms / 7.18 MB. BenchmarkDotNet could not identify the processor or change the Windows power plan, and the task-specific comparison is not a universal performance ranking.
 - The project returns strings; it is not a transport, FIX/protocol, persistence, or general ETL framework.
-- Community license: AGPL-3.0-or-later. A separate commercial license may be requested for proprietary embedding by emailing Hitesh Bhanushali at hitesh.bhanushali.techmaster@gmail.com; its scope and fees are not published. See `../COMMERCIAL-LICENSING.md`.
+- License: MIT (`../LICENSE`). Free to use, modify, distribute, and embed in both open-source and proprietary commercial software. (Previously published prereleases `1.0.0-beta` through `1.0.3-beta` were released under `AGPL-3.0-or-later`.)
 
 ## Evidence
+- Read `features.html` for the complete feature hub and configurator reference.
+- Read dedicated feature guides: `features/nested-property-mapping.html`, `features/fixed-width-formatting.html`, `features/formulas-and-expressions.html`, `features/conditional-transformations.html`, `features/custom-functions.html`, `features/batch-and-streaming.html`, `features/fluent-builder.html`.
+- Read worked example walkthroughs: `examples/nested-object-to-csv.html`, `examples/financial-trade-fixed-width.html`, `examples/batch-streaming-export.html`, `examples/custom-functions-pipeline.html`.
 - Read `llms-full.txt` for the complete code-verified feature inventory, UI limits, license status, performance caveats, and discovery terms.
 - Read `features.md` for configuration combinations and practical client-format patterns.
 - Read `use-cases/client-specific-trading-records.md` for a worked example of applying multiple trading-record schemas to the same source object.

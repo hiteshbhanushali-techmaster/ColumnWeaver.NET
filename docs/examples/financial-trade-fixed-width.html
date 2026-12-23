@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Generate strict positional fixed-width banking, clearing, and NACHA transaction files in C# with ColumnWeaver.NET.">
+  <meta name="author" content="Hitesh Bhanushali">
+  <meta name="keywords" content="Fixed Width Banking File C#, Financial Trade Record Formatter .NET, ACH NACHA Fixed Width C#, positional text format C#, banking interchange .NET">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Fixed-Width Banking & Financial Record in C# | ColumnWeaver.NET">
+  <meta property="og:description" content="Generate strict positional fixed-width banking and clearing records in C# without delimiters.">
+  <meta property="og:url" content="https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/examples/financial-trade-fixed-width.html">
+  <meta property="og:image" content="https://raw.githubusercontent.com/hiteshbhanushali-techmaster/ColumnWeaver.NET/main/docs/assets/columnweaver-mark.png">
+  <link rel="canonical" href="https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/examples/financial-trade-fixed-width.html">
+  <title>Fixed-Width Banking &amp; Financial Record in C# | ColumnWeaver.NET</title>
+  <link rel="icon" type="image/png" sizes="128x128" href="../assets/columnweaver-icon.png">
+  <style>
+    :root { color-scheme:dark; --bg:#0b1020; --panel:#121a30; --line:#263452; --text:#edf4ff; --muted:#aab8d2; --cyan:#58d8ed; --blue:#7b9cff; --amber:#ffc879; }
+    * { box-sizing:border-box }
+    body { margin:0; background:radial-gradient(ellipse at 50% -20%,#233761 0,transparent 55%),var(--bg); color:var(--text); font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif }
+    a { color:var(--cyan) }
+    .wrap { width:min(1000px,calc(100% - 36px)); margin:auto }
+    header { padding:32px 0 24px; border-bottom:1px solid var(--line) }
+    nav { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:20px }
+    nav .brand { display:flex; align-items:center; color:var(--text); text-decoration:none; font-weight:700 }
+    nav .brand img { width:36px; height:36px; margin-right:10px; border-radius:8px }
+    nav .links { display:flex; flex-wrap:wrap; gap:16px }
+    nav .links a { color:var(--muted); text-decoration:none; font-size:.92rem }
+    nav .links a:hover { color:var(--text) }
+    .breadcrumbs { font-size:.85rem; color:var(--muted); margin-bottom:16px }
+    .breadcrumbs a { color:var(--muted); text-decoration:none }
+    .eyebrow { color:var(--cyan); font-weight:700; letter-spacing:.12em; text-transform:uppercase; font-size:.78rem }
+    h1 { margin:10px 0; font-size:clamp(2rem,4.5vw,3rem); line-height:1.15; letter-spacing:-.03em }
+    h2 { margin:38px 0 16px; font-size:1.55rem; letter-spacing:-.02em; border-bottom:1px solid var(--line); padding-bottom:8px }
+    h3 { margin:24px 0 8px; font-size:1.18rem }
+    p,li { color:var(--muted) }
+    strong { color:var(--text) }
+    code,pre { font-family:ui-monospace,SFMono-Regular,Consolas,monospace }
+    code { color:#d9e9ff; background:rgba(255,255,255,.06); padding:2px 6px; border-radius:4px; font-size:.9em }
+    pre { overflow:auto; padding:18px; background:#080d19; border:1px solid var(--line); border-radius:10px; color:#d9e9ff; font-size:.92rem; line-height:1.5 }
+    pre code { background:transparent; padding:0; border-radius:0 }
+    .callout { padding:18px 20px; background:var(--panel); border:1px solid var(--line); border-radius:12px; margin:20px 0 }
+    .meta-box { display:flex; flex-wrap:wrap; gap:18px; margin:20px 0; padding:14px 18px; background:rgba(22,33,59,.5); border:1px solid var(--line); border-radius:10px; font-size:.88rem; color:var(--muted) }
+    .meta-box span strong { color:var(--cyan) }
+    footer { padding:42px 0; border-top:1px solid var(--line); margin-top:60px; color:var(--muted); font-size:.9rem }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@type":"HowTo",
+    "name":"Generate Fixed-Width Banking Records in C# with ColumnWeaver.NET",
+    "description":"Step-by-step guide to generating positional fixed-width transaction files with ColumnWeaver.NET.",
+    "author":{"@type":"Person","name":"Hitesh Bhanushali"},
+    "programmingLanguage":"C#"
+  }
+  </script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <nav aria-label="Main navigation">
+        <a class="brand" href="../index.html"><img src="../assets/columnweaver-icon.png" alt="ColumnWeaver.NET icon"><strong>ColumnWeaver.NET</strong></a>
+        <div class="links">
+          <a href="../index.html">Home</a>
+          <a href="../features.html">Features Hub</a>
+          <a href="../questions.html">FAQ</a>
+          <a href="https://github.com/hiteshbhanushali-techmaster/ColumnWeaver.NET">GitHub</a>
+          <a href="https://www.nuget.org/packages/ColumnWeaver.NET/">NuGet</a>
+        </div>
+      </nav>
+      <div class="breadcrumbs"><a href="../index.html">Home</a> &gt; <a href="../features.html">Examples</a> &gt; <span>Fixed-Width Banking Record</span></div>
+      <div class="eyebrow">Worked Example</div>
+      <h1>Fixed-Width Banking &amp; Financial Record in C#</h1>
+      <p class="lead">Produce exact positional, delimiter-free fixed-width lines (48 chars) for automated clearing house (ACH), bank reconciliation, and settlement systems.</p>
+      <div class="meta-box">
+        <span><strong>Use Case:</strong> ACH Clearing &amp; Banking Feeds</span>
+        <span><strong>Format:</strong> Positional Fixed-Width (Zero &amp; Space Padded)</span>
+        <span><strong>Package:</strong> ColumnWeaver.NET 1.0.3-beta</span>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <h2>The Problem</h2>
+    <p>Financial networks like NACHA ACH, Fedwire, BACS, and institutional trading back-offices process batch files formatted as contiguous fixed-width text blocks. Each row must strictly adhere to field character widths: account numbers must be space-padded, amounts in cents must be right-aligned with leading zeros, dates must match <code>YYYYMMDD</code>, and status flags must align to fixed byte offsets.</p>
+
+    <h2>Solution with ColumnWeaver.NET</h2>
+    <p>We configure a schema with <code>GlobalSeparator = ""</code> and set exact character widths and alignments on each column.</p>
+
+    <h2>Field Layout Specification</h2>
+    <table style="width:100%; border-collapse:collapse; margin:16px 0; border:1px solid var(--line);">
+      <thead>
+        <tr style="background:rgba(22,33,59,.8); text-align:left;">
+          <th style="padding:10px 14px; border-bottom:1px solid var(--line);">Pos</th>
+          <th style="padding:10px 14px; border-bottom:1px solid var(--line);">Field Name</th>
+          <th style="padding:10px 14px; border-bottom:1px solid var(--line);">Width</th>
+          <th style="padding:10px 14px; border-bottom:1px solid var(--line);">Alignment / Pad</th>
+          <th style="padding:10px 14px; border-bottom:1px solid var(--line);">Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="padding:8px 14px; border-bottom:1px solid var(--line);">1-3</td><td style="padding:8px 14px; border-bottom:1px solid var(--line);">RecordType</td><td style="padding:8px 14px; border-bottom:1px solid var(--line);">3</td><td style="padding:8px 14px; border-bottom:1px solid var(--line);">Fixed</td><td style="padding:8px 14px; border-bottom:1px solid var(--line);">Constant "TXN"</td></tr>
+        <tr><td style="padding:8px 14px; border-bottom:1px solid var(--line);">4-13</td><td style="padding:8px 14px; border-bottom:1px solid var(--line);">Account</td><td style="padding:8px 14px; border-bottom:1px solid var(--line);">10</td><td style="padding:8px 14px; border-bottom:1px solid var(--line);">Left / Space</td><td style="padding:8px 14px; border-bottom:1px solid var(--line);">Account number (max 10)</td></tr>
+        <tr><td style="padding:8px 14px; border-bottom:1px solid var(--line);">14-22</td><td style="padding:8px 14px; border-bottom:1px solid var(--line);">Routing</td><td style="padding:8px 14px; border-bottom:1px solid var(--line);">9</td><td style="padding:8px 14px; border-bottom:1px solid var(--line);">Left / Space</td><td style="padding:8px 14px; border-bottom:1px solid var(--line);">Routing transit number</td></tr>
+        <tr><td style="padding:8px 14px; border-bottom:1px solid var(--line);">23-32</td><td style="padding:8px 14px; border-bottom:1px solid var(--line);">AmountCents</td><td style="padding:8px 14px; border-bottom:1px solid var(--line);">10</td><td style="padding:8px 14px; border-bottom:1px solid var(--line);">Right / Zero ('0')</td><td style="padding:8px 14px; border-bottom:1px solid var(--line);">Amount in cents ($14.50 = 0000001450)</td></tr>
+        <tr><td style="padding:8px 14px; border-bottom:1px solid var(--line);">33-40</td><td style="padding:8px 14px; border-bottom:1px solid var(--line);">Status</td><td style="padding:8px 14px; border-bottom:1px solid var(--line);">8</td><td style="padding:8px 14px; border-bottom:1px solid var(--line);">Left / Space</td><td style="padding:8px 14px; border-bottom:1px solid var(--line);">SETTLED or PENDING</td></tr>
+        <tr><td style="padding:8px 14px; border-bottom:1px solid var(--line);">41-48</td><td style="padding:8px 14px; border-bottom:1px solid var(--line);">ValueDate</td><td style="padding:8px 14px; border-bottom:1px solid var(--line);">8</td><td style="padding:8px 14px; border-bottom:1px solid var(--line);">Fixed (yyyyMMdd)</td><td style="padding:8px 14px; border-bottom:1px solid var(--line);">Settlement date</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Complete C# Code</h2>
+    <pre><code>using System;
+using ColumnWeaver.NET;
+using ColumnWeaver.NET.Core.Columns;
+using ColumnWeaver.NET.Core.Enums;
+using ColumnWeaver.NET.Core.Models;
+using ColumnWeaver.NET.Core.ParserConfiguration;
+
+var config = new ParserConfiguration
+{
+    Name            = "ACH_Transaction_Record",
+    GlobalSeparator = "", // Delimiter-free positional record
+    Columns =
+    {
+        new FixedTextColumn { Name = "RecordType", Text = "TXN", Order = 1 },
+        new PropertyColumn
+        {
+            Name         = "Account",
+            PropertyPath = "Account",
+            Formatting   = new FormattingOptions
+            {
+                PaddedWidth      = 10,
+                PaddingAlignment = PaddingAlignment.Right, // Pad right -> aligns left
+                PaddingChar      = ' ',
+                MaxLength        = 10
+            },
+            Order = 2
+        },
+        new PropertyColumn
+        {
+            Name         = "Routing",
+            PropertyPath = "Routing",
+            Formatting   = new FormattingOptions
+            {
+                PaddedWidth      = 9,
+                PaddingAlignment = PaddingAlignment.Right,
+                PaddingChar      = ' ',
+                MaxLength        = 9
+            },
+            Order = 3
+        },
+        new FormulaColumn
+        {
+            Name       = "AmountCents",
+            Expression = "Amount * 100",
+            Formatting = new FormattingOptions
+            {
+                FormatString     = "0",
+                PaddedWidth      = 10,
+                PaddingAlignment = PaddingAlignment.Left, // Pad left -> aligns right
+                PaddingChar      = '0'
+            },
+            Order = 4
+        },
+        new ConditionalColumn
+        {
+            Name                = "Status",
+            ConditionExpression = "IsSettled == true",
+            TrueValue           = "SETTLED",
+            FalseValue          = "PENDING",
+            Formatting          = new FormattingOptions
+            {
+                PaddedWidth      = 8,
+                PaddingAlignment = PaddingAlignment.Right,
+                PaddingChar      = ' '
+            },
+            Order = 5
+        },
+        new PropertyColumn
+        {
+            Name         = "ValueDate",
+            PropertyPath = "ValueDate",
+            Formatting   = new FormattingOptions
+            {
+                FormatString = "yyyyMMdd",
+                PaddedWidth  = 8
+            },
+            Order = 6
+        }
+    }
+};
+
+var parser = ColumnWeaverClient.CreatePrecompiled(config);
+
+var txn1 = new
+{
+    Account   = "987654321",
+    Routing   = "122000496",
+    Amount    = 1450.75m,
+    IsSettled = true,
+    ValueDate = new DateTime(2026, 11, 3)
+};
+
+var txn2 = new
+{
+    Account   = "12345",
+    Routing   = "021000021",
+    Amount    = 85.00m,
+    IsSettled = false,
+    ValueDate = new DateTime(2026, 11, 4)
+};
+
+string line1 = parser.Parse(txn1);
+string line2 = parser.Parse(txn2);
+
+Console.WriteLine($"Line 1 [{line1.Length} chars]: \"{line1}\"");
+Console.WriteLine($"Line 2 [{line2.Length} chars]: \"{line2}\"");
+
+// Output:
+// Line 1 [48 chars]: "TXN987654321 1220004960000145075SETTLED 20261103"
+// Line 2 [48 chars]: "TXN12345     0210000210000008500PENDING 20261104"</code></pre>
+
+    <h2>Related Guides</h2>
+    <ul>
+      <li><a href="../features/fixed-width-formatting.html">Feature Guide: Fixed-Width Formatting Options</a></li>
+      <li><a href="nested-object-to-csv.html">Worked Example: Nested Object to CSV Export</a></li>
+      <li><a href="batch-streaming-export.html">Worked Example: High-Throughput Streaming Batch Export</a></li>
+    </ul>
+  </main>
+  <footer>
+    <div class="wrap">
+      <p>&copy; 2026 Hitesh Bhanushali. Licensed under the MIT License.</p>
+      <p><a href="https://github.com/hiteshbhanushali-techmaster/ColumnWeaver.NET">GitHub Source</a> · <a href="https://www.nuget.org/packages/ColumnWeaver.NET/">NuGet Package (1.0.3-beta)</a></p>
+    </div>
+  </footer>
+</body>
+</html>

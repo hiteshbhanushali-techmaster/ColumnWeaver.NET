@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Process 1.17M+ records/sec in C# with ColumnWeaver.NET. Learn forward-only lazy streaming, thread-static reusable buffers, and 57% lower memory overhead than hard-coded C#.">
+  <meta name="author" content="Hitesh Bhanushali">
+  <meta name="keywords" content="High Throughput Batch Export C#, Streaming Object to String .NET, Single-Pass Enumerable Processing C#, ParseMany C#, high performance data export .NET">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="High-Throughput Batch & Streaming Processing in C# | ColumnWeaver.NET">
+  <meta property="og:description" content="Process millions of records with forward-only lazy streaming and 57% lower memory overhead than hard-coded C# in ColumnWeaver.NET.">
+  <meta property="og:url" content="https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/features/batch-and-streaming.html">
+  <meta property="og:image" content="https://raw.githubusercontent.com/hiteshbhanushali-techmaster/ColumnWeaver.NET/main/docs/assets/columnweaver-mark.png">
+  <link rel="canonical" href="https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/features/batch-and-streaming.html">
+  <title>High-Throughput Batch &amp; Streaming Processing in C# | ColumnWeaver.NET</title>
+  <link rel="icon" type="image/png" sizes="128x128" href="../assets/columnweaver-icon.png">
+  <style>
+    :root { color-scheme:dark; --bg:#0b1020; --panel:#121a30; --line:#263452; --text:#edf4ff; --muted:#aab8d2; --cyan:#58d8ed; --blue:#7b9cff; --amber:#ffc879; }
+    * { box-sizing:border-box }
+    body { margin:0; background:radial-gradient(ellipse at 50% -20%,#233761 0,transparent 55%),var(--bg); color:var(--text); font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif }
+    a { color:var(--cyan) }
+    .wrap { width:min(1000px,calc(100% - 36px)); margin:auto }
+    header { padding:32px 0 24px; border-bottom:1px solid var(--line) }
+    nav { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:20px }
+    nav .brand { display:flex; align-items:center; color:var(--text); text-decoration:none; font-weight:700 }
+    nav .brand img { width:36px; height:36px; margin-right:10px; border-radius:8px }
+    nav .links { display:flex; flex-wrap:wrap; gap:16px }
+    nav .links a { color:var(--muted); text-decoration:none; font-size:.92rem }
+    nav .links a:hover { color:var(--text) }
+    .breadcrumbs { font-size:.85rem; color:var(--muted); margin-bottom:16px }
+    .breadcrumbs a { color:var(--muted); text-decoration:none }
+    .eyebrow { color:var(--cyan); font-weight:700; letter-spacing:.12em; text-transform:uppercase; font-size:.78rem }
+    h1 { margin:10px 0; font-size:clamp(2rem,4.5vw,3rem); line-height:1.15; letter-spacing:-.03em }
+    h2 { margin:38px 0 16px; font-size:1.55rem; letter-spacing:-.02em; border-bottom:1px solid var(--line); padding-bottom:8px }
+    h3 { margin:24px 0 8px; font-size:1.18rem }
+    p,li { color:var(--muted) }
+    strong { color:var(--text) }
+    code,pre { font-family:ui-monospace,SFMono-Regular,Consolas,monospace }
+    code { color:#d9e9ff; background:rgba(255,255,255,.06); padding:2px 6px; border-radius:4px; font-size:.9em }
+    pre { overflow:auto; padding:18px; background:#080d19; border:1px solid var(--line); border-radius:10px; color:#d9e9ff; font-size:.92rem; line-height:1.5 }
+    pre code { background:transparent; padding:0; border-radius:0 }
+    .callout { padding:18px 20px; background:var(--panel); border:1px solid var(--line); border-radius:12px; margin:20px 0 }
+    .meta-box { display:flex; flex-wrap:wrap; gap:18px; margin:20px 0; padding:14px 18px; background:rgba(22,33,59,.5); border:1px solid var(--line); border-radius:10px; font-size:.88rem; color:var(--muted) }
+    .meta-box span strong { color:var(--cyan) }
+    .metric-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:15px; margin:24px 0 }
+    .metric-card { padding:18px; background:rgba(18,26,48,.8); border:1px solid var(--line); border-radius:10px; text-align:center }
+    .metric-val { font-size:2rem; font-weight:800; color:var(--cyan) }
+    .metric-label { font-size:.85rem; color:var(--muted); text-transform:uppercase; letter-spacing:.05em }
+    footer { padding:42px 0; border-top:1px solid var(--line); margin-top:60px; color:var(--muted); font-size:.9rem }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@type":"TechArticle",
+    "headline":"High-Throughput Batch & Streaming Processing in C# with ColumnWeaver.NET",
+    "description":"How to process millions of records with forward-only lazy streaming and sub-microsecond latency in .NET.",
+    "author":{"@type":"Person","name":"Hitesh Bhanushali"},
+    "programmingLanguage":"C#",
+    "dependencies":"ColumnWeaver.NET (>= 1.0.3-beta)"
+  }
+  </script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <nav aria-label="Main navigation">
+        <a class="brand" href="../index.html"><img src="../assets/columnweaver-icon.png" alt="ColumnWeaver.NET icon"><strong>ColumnWeaver.NET</strong></a>
+        <div class="links">
+          <a href="../index.html">Home</a>
+          <a href="../features.html">Features Hub</a>
+          <a href="../questions.html">FAQ</a>
+          <a href="https://github.com/hiteshbhanushali-techmaster/ColumnWeaver.NET">GitHub</a>
+          <a href="https://www.nuget.org/packages/ColumnWeaver.NET/">NuGet</a>
+        </div>
+      </nav>
+      <div class="breadcrumbs"><a href="../index.html">Home</a> &gt; <a href="../features.html">Features</a> &gt; <span>Batch &amp; Streaming</span></div>
+      <div class="eyebrow">High Performance Engine</div>
+      <h1>High-Throughput Batch &amp; Streaming in C#</h1>
+      <p class="lead">Transform massive collections with lazy forward-only streaming, thread-static string builders, and 57% lower memory footprint than hard-coded string concatenation.</p>
+      <div class="meta-box">
+        <span><strong>Status:</strong> IMPLEMENTED</span>
+        <span><strong>Target Frameworks:</strong> .NET Standard 2.0 (.NET 6/8/9+), .NET Framework 4.8</span>
+        <span><strong>Package:</strong> ColumnWeaver.NET 1.0.3-beta</span>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="metric-grid">
+      <div class="metric-card">
+        <div class="metric-val">&gt; 1.17M</div>
+        <div class="metric-label">Records / Sec per Core</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-val">8.49 ms</div>
+        <div class="metric-label">10,000 Row Batch Latency</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-val">-57%</div>
+        <div class="metric-label">Memory vs Hard-Coded C#</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-val">37.9x</div>
+        <div class="metric-label">Faster than Interpreted</div>
+      </div>
+    </div>
+
+    <h2>Safe, Forward-Only Lazy Streaming (<code>ParseMany</code>)</h2>
+    <p>Processing millions of records by loading them into memory or buffering formatted strings into a <code>List&lt;string&gt;</code> triggers severe Garbage Collection pressure and OutOfMemory risks. ColumnWeaver's <code>ParseMany</code> consumes <code>IEnumerable&lt;object&gt;</code> lazily:</p>
+    <ul>
+      <li><strong>Single-Pass Enumeration:</strong> The input enumerable is enumerated exactly once from start to finish. It is safe for forward-only readers such as database cursors (<code>IDataReader</code>) or network sockets.</li>
+      <li><strong>Zero Buffer Accumulation:</strong> Rows are yielded one at a time (<code>yield return</code>). The engine never keeps previous records in memory.</li>
+      <li><strong>Thread-Static Buffer Reuse:</strong> Intermediate string concatenations are eliminated by piping each record's columns into a thread-static <code>StringBuilder</code>.</li>
+    </ul>
+
+    <h2>Measured Benchmark Results (10,000 Records)</h2>
+    <p>In standard BenchmarkDotNet v0.13.12 runs on an Intel Core i7-10700F, Release mode:</p>
+    <table style="width:100%; border-collapse:collapse; margin:20px 0; border:1px solid var(--line);">
+      <thead>
+        <tr style="background:rgba(22,33,59,.8); text-align:left;">
+          <th style="padding:10px 14px; border-bottom:1px solid var(--line);">Implementation</th>
+          <th style="padding:10px 14px; border-bottom:1px solid var(--line);">Mean Latency</th>
+          <th style="padding:10px 14px; border-bottom:1px solid var(--line);">Overhead Ratio</th>
+          <th style="padding:10px 14px; border-bottom:1px solid var(--line);">Allocated Memory</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="padding:10px 14px; border-bottom:1px solid var(--line);">Hard-coded C#</td>
+          <td style="padding:10px 14px; border-bottom:1px solid var(--line);">8.13 ms</td>
+          <td style="padding:10px 14px; border-bottom:1px solid var(--line);">1.000x (Baseline)</td>
+          <td style="padding:10px 14px; border-bottom:1px solid var(--line);">4.65 MB</td>
+        </tr>
+        <tr style="background:rgba(88,216,237,.06); font-weight:700;">
+          <td style="padding:10px 14px; border-bottom:1px solid var(--line); color:var(--cyan);">ColumnWeaver.NET Compiled Client</td>
+          <td style="padding:10px 14px; border-bottom:1px solid var(--line); color:var(--cyan);">8.49 ms</td>
+          <td style="padding:10px 14px; border-bottom:1px solid var(--line); color:var(--cyan);">1.044x (Only 4.4% overhead)</td>
+          <td style="padding:10px 14px; border-bottom:1px solid var(--line); color:var(--cyan);">2.00 MB (57% lower)</td>
+        </tr>
+        <tr>
+          <td style="padding:10px 14px; border-bottom:1px solid var(--line);">NCalc / Interpreted Fallback</td>
+          <td style="padding:10px 14px; border-bottom:1px solid var(--line);">321.51 ms</td>
+          <td style="padding:10px 14px; border-bottom:1px solid var(--line);">39.54x slower</td>
+          <td style="padding:10px 14px; border-bottom:1px solid var(--line);">269.83 MB</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Working C# Code Example</h2>
+    <pre><code>using System;
+using System.Collections.Generic;
+using System.IO;
+using ColumnWeaver.NET;
+using ColumnWeaver.NET.Core.Columns;
+using ColumnWeaver.NET.Core.ParserConfiguration;
+
+// 1. Configure export schema
+var config = new ParserConfiguration
+{
+    GlobalSeparator = "\t", // Tab-separated export
+    Columns =
+    {
+        new PropertyColumn { Name = "Id",    PropertyPath = "Id",    Order = 1 },
+        new PropertyColumn { Name = "Sku",   PropertyPath = "Sku",   Order = 2 },
+        new FormulaColumn  { Name = "Total", Expression   = "Qty * Price", Order = 3 }
+    }
+};
+
+var client = ColumnWeaverClient.CreatePrecompiled(config);
+
+// 2. Generator simulating streaming records from database cursor
+IEnumerable&lt;object&gt; FetchOrdersFromDatabase()
+{
+    for (int i = 1; i &lt;= 100000; i++)
+    {
+        yield return new { Id = i, Sku = $"SKU-{i:D6}", Qty = 2, Price = 19.99m };
+    }
+}
+
+// 3. Stream directly to disk file without memory buffering
+using (var fileStream = File.Create("orders_export.tsv"))
+using (var writer = new StreamWriter(fileStream))
+{
+    foreach (var row in client.ParseMany(FetchOrdersFromDatabase()))
+    {
+        writer.WriteLine(row);
+    }
+}
+
+Console.WriteLine("100,000 records streamed directly to disk with constant memory.");</code></pre>
+
+    <h2>Thread-Safety &amp; Concurrency Guarantees</h2>
+    <p>ColumnWeaver.NET provides clear concurrency boundaries based on how clients are created:</p>
+    <ul>
+      <li><strong>Precompiled &amp; Frozen Clients (Thread-Safe):</strong> Clients created via <code>ColumnWeaverClient.CreatePrecompiled()</code> or frozen via <code>client.Freeze()</code> are 100% thread-safe for concurrent <code>Parse()</code> calls across multiple threads, parallel loops, or ASP.NET request handlers. The compiled row delegates and execution plans are immutable.</li>
+      <li><strong>Dynamic Clients (Safe for Parsing, Unsafe for Concurrent Mutation):</strong> Standard clients created via <code>ColumnWeaverClient.Create()</code> can safely parse concurrently if the schema is static. However, actively mutating a shared <code>ParserConfiguration</code> (adding columns, modifying variables) while other threads execute <code>Parse()</code> is <em>not</em> thread-safe. Use <code>config.Snapshot()</code> to isolate schemas across threads.</li>
+    </ul>
+
+    <h2>Related Guides &amp; Documentation</h2>
+    <ul>
+      <li><a href="../examples/batch-streaming-export.html">Worked Example: Streaming Millions of Records to Disk</a></li>
+      <li><a href="fixed-width-formatting.html">Fixed-Width File Generation in C#</a></li>
+      <li><a href="nested-property-mapping.html">Nested Property Mapping &amp; Object Graphs</a></li>
+      <li><a href="../questions.html">Frequently Asked Questions &amp; Formatter Comparison</a></li>
+    </ul>
+  </main>
+  <footer>
+    <div class="wrap">
+      <p>&copy; 2026 Hitesh Bhanushali. Licensed under the MIT License.</p>
+      <p><a href="https://github.com/hiteshbhanushali-techmaster/ColumnWeaver.NET">GitHub Source</a> · <a href="https://www.nuget.org/packages/ColumnWeaver.NET/">NuGet Package (1.0.3-beta)</a></p>
+    </div>
+  </footer>
+</body>
+</html>

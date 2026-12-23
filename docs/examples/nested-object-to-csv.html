@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Step-by-step C# example converting complex nested object graphs into delimited CSV records using ColumnWeaver.NET.">
+  <meta name="author" content="Hitesh Bhanushali">
+  <meta name="keywords" content="JSON to CSV Transformation C#, Object to CSV C#, Nested Customer DTO to CSV, C# export object to CSV, delimited text generator .NET">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Nested Object to CSV Transformation in C# | ColumnWeaver.NET">
+  <meta property="og:description" content="Transform complex nested customer and order DTOs into clean delimited CSV records in C#.">
+  <meta property="og:url" content="https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/examples/nested-object-to-csv.html">
+  <meta property="og:image" content="https://raw.githubusercontent.com/hiteshbhanushali-techmaster/ColumnWeaver.NET/main/docs/assets/columnweaver-mark.png">
+  <link rel="canonical" href="https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/examples/nested-object-to-csv.html">
+  <title>Nested Object to CSV Transformation in C# | ColumnWeaver.NET</title>
+  <link rel="icon" type="image/png" sizes="128x128" href="../assets/columnweaver-icon.png">
+  <style>
+    :root { color-scheme:dark; --bg:#0b1020; --panel:#121a30; --line:#263452; --text:#edf4ff; --muted:#aab8d2; --cyan:#58d8ed; --blue:#7b9cff; --amber:#ffc879; }
+    * { box-sizing:border-box }
+    body { margin:0; background:radial-gradient(ellipse at 50% -20%,#233761 0,transparent 55%),var(--bg); color:var(--text); font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif }
+    a { color:var(--cyan) }
+    .wrap { width:min(1000px,calc(100% - 36px)); margin:auto }
+    header { padding:32px 0 24px; border-bottom:1px solid var(--line) }
+    nav { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:20px }
+    nav .brand { display:flex; align-items:center; color:var(--text); text-decoration:none; font-weight:700 }
+    nav .brand img { width:36px; height:36px; margin-right:10px; border-radius:8px }
+    nav .links { display:flex; flex-wrap:wrap; gap:16px }
+    nav .links a { color:var(--muted); text-decoration:none; font-size:.92rem }
+    nav .links a:hover { color:var(--text) }
+    .breadcrumbs { font-size:.85rem; color:var(--muted); margin-bottom:16px }
+    .breadcrumbs a { color:var(--muted); text-decoration:none }
+    .eyebrow { color:var(--cyan); font-weight:700; letter-spacing:.12em; text-transform:uppercase; font-size:.78rem }
+    h1 { margin:10px 0; font-size:clamp(2rem,4.5vw,3rem); line-height:1.15; letter-spacing:-.03em }
+    h2 { margin:38px 0 16px; font-size:1.55rem; letter-spacing:-.02em; border-bottom:1px solid var(--line); padding-bottom:8px }
+    h3 { margin:24px 0 8px; font-size:1.18rem }
+    p,li { color:var(--muted) }
+    strong { color:var(--text) }
+    code,pre { font-family:ui-monospace,SFMono-Regular,Consolas,monospace }
+    code { color:#d9e9ff; background:rgba(255,255,255,.06); padding:2px 6px; border-radius:4px; font-size:.9em }
+    pre { overflow:auto; padding:18px; background:#080d19; border:1px solid var(--line); border-radius:10px; color:#d9e9ff; font-size:.92rem; line-height:1.5 }
+    pre code { background:transparent; padding:0; border-radius:0 }
+    .callout { padding:18px 20px; background:var(--panel); border:1px solid var(--line); border-radius:12px; margin:20px 0 }
+    .meta-box { display:flex; flex-wrap:wrap; gap:18px; margin:20px 0; padding:14px 18px; background:rgba(22,33,59,.5); border:1px solid var(--line); border-radius:10px; font-size:.88rem; color:var(--muted) }
+    .meta-box span strong { color:var(--cyan) }
+    footer { padding:42px 0; border-top:1px solid var(--line); margin-top:60px; color:var(--muted); font-size:.9rem }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@type":"HowTo",
+    "name":"Transform Nested Objects to CSV in C# with ColumnWeaver.NET",
+    "description":"Step-by-step guide to converting hierarchical C# models into delimited CSV records.",
+    "author":{"@type":"Person","name":"Hitesh Bhanushali"},
+    "programmingLanguage":"C#"
+  }
+  </script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <nav aria-label="Main navigation">
+        <a class="brand" href="../index.html"><img src="../assets/columnweaver-icon.png" alt="ColumnWeaver.NET icon"><strong>ColumnWeaver.NET</strong></a>
+        <div class="links">
+          <a href="../index.html">Home</a>
+          <a href="../features.html">Features Hub</a>
+          <a href="../questions.html">FAQ</a>
+          <a href="https://github.com/hiteshbhanushali-techmaster/ColumnWeaver.NET">GitHub</a>
+          <a href="https://www.nuget.org/packages/ColumnWeaver.NET/">NuGet</a>
+        </div>
+      </nav>
+      <div class="breadcrumbs"><a href="../index.html">Home</a> &gt; <a href="../features.html">Examples</a> &gt; <span>Nested Object to CSV</span></div>
+      <div class="eyebrow">Worked Example</div>
+      <h1>Nested Object to CSV Transformation in C#</h1>
+      <p class="lead">Flatten deep domain hierarchies (Customer &gt; Address &gt; Contact) into standard delimited CSV rows with calculated columns and null safety.</p>
+      <div class="meta-box">
+        <span><strong>Use Case:</strong> Customer &amp; Order CSV Export</span>
+        <span><strong>Scenario:</strong> Dot-Notation Mapping, Calculated Fields, Null Strategy</span>
+        <span><strong>Package:</strong> ColumnWeaver.NET 1.0.3-beta</span>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <h2>The Problem</h2>
+    <p>A web application or microservice maintains domain entities with nested properties: an <code>Order</code> contains a <code>Customer</code> entity, which in turn has a <code>ShippingAddress</code>. External reporting systems and client CRM imports require flat CSV rows. Writing manual string builders or custom DTO mappers for every export layout produces tightly coupled boilerplate code.</p>
+
+    <h2>Solution with ColumnWeaver.NET</h2>
+    <p>Using <code>ParserConfiguration</code>, you declare the desired CSV columns, specify dotted property navigation paths, configure numeric formatting, and establish fallback values for null addresses.</p>
+
+    <div class="callout">
+      <p><strong>Delimiter &amp; RFC 4180 Scope:</strong> ColumnWeaver.NET formats objects into delimited string records using your specified separator (here, a comma <code>","</code>). It does not automatically implement RFC 4180 quote escaping or field wrapping for strings containing embedded commas or quotes. If your fields contain raw delimiters requiring RFC 4180 quotes, configure replacement rules or pair with a dedicated CSV writer like CsvHelper.</p>
+    </div>
+
+    <h2>Complete C# Code</h2>
+    <pre><code>using System;
+using ColumnWeaver.NET;
+using ColumnWeaver.NET.Core.Columns;
+using ColumnWeaver.NET.Core.Enums;
+using ColumnWeaver.NET.Core.Models;
+using ColumnWeaver.NET.Core.ParserConfiguration;
+
+// 1. Define Domain Hierarchy
+public class OrderRecord
+{
+    public string OrderId { get; set; }
+    public CustomerInfo Customer { get; set; }
+    public decimal ItemPrice { get; set; }
+    public int Quantity { get; set; }
+}
+
+public class CustomerInfo
+{
+    public string Name { get; set; }
+    public AddressInfo Address { get; set; }
+}
+
+public class AddressInfo
+{
+    public string City { get; set; }
+    public string Country { get; set; }
+}
+
+// 2. Configure CSV Transformation Schema
+var csvConfig = new ParserConfiguration
+{
+    Name            = "CustomerOrderCsvExport",
+    GlobalSeparator = ",", // Comma-delimited
+    Columns =
+    {
+        new PropertyColumn { Name = "OrderID",  PropertyPath = "OrderId", Order = 1 },
+        new PropertyColumn { Name = "Customer", PropertyPath = "Customer.Name", Order = 2 },
+        new PropertyColumn
+        {
+            Name         = "City",
+            PropertyPath = "Customer.Address.City",
+            NullHandling = new NullHandlingConfig
+            {
+                Strategy     = NullHandlingStrategy.UseDefault,
+                DefaultValue = "N/A"
+            },
+            Order = 3
+        },
+        new PropertyColumn
+        {
+            Name         = "Country",
+            PropertyPath = "Customer.Address.Country",
+            NullHandling = new NullHandlingConfig
+            {
+                Strategy     = NullHandlingStrategy.UseDefault,
+                DefaultValue = "GLOBAL"
+            },
+            Order = 4
+        },
+        new FormulaColumn
+        {
+            Name       = "Total",
+            Expression = "ItemPrice * Quantity",
+            Formatting = new FormattingOptions { FormatString = "F2" },
+            Order      = 5
+        }
+    }
+};
+
+// 3. Create Precompiled Client
+var client = ColumnWeaverClient.CreatePrecompiled(csvConfig, typeof(OrderRecord));
+
+// 4. Transform Records
+var order1 = new OrderRecord
+{
+    OrderId   = "ORD-501",
+    Customer  = new CustomerInfo { Name = "Acme Corp", Address = new AddressInfo { City = "Seattle", Country = "US" } },
+    ItemPrice = 129.99m,
+    Quantity  = 4
+};
+
+var order2 = new OrderRecord
+{
+    OrderId   = "ORD-502",
+    Customer  = new CustomerInfo { Name = "Globex Inc", Address = null }, // Null address branch
+    ItemPrice = 49.50m,
+    Quantity  = 10
+};
+
+Console.WriteLine(client.Parse(order1));
+// Output: ORD-501,Acme Corp,Seattle,US,519.96
+
+Console.WriteLine(client.Parse(order2));
+// Output: ORD-502,Globex Inc,N/A,GLOBAL,495.00</code></pre>
+
+    <h2>Related Guides</h2>
+    <ul>
+      <li><a href="../features/nested-property-mapping.html">Feature Guide: Nested Property Mapping in Depth</a></li>
+      <li><a href="financial-trade-fixed-width.html">Worked Example: Fixed-Width Banking Record</a></li>
+      <li><a href="batch-streaming-export.html">Worked Example: High-Throughput Streaming Batch Export</a></li>
+    </ul>
+  </main>
+  <footer>
+    <div class="wrap">
+      <p>&copy; 2026 Hitesh Bhanushali. Licensed under the MIT License.</p>
+      <p><a href="https://github.com/hiteshbhanushali-techmaster/ColumnWeaver.NET">GitHub Source</a> · <a href="https://www.nuget.org/packages/ColumnWeaver.NET/">NuGet Package (1.0.3-beta)</a></p>
+    </div>
+  </footer>
+</body>
+</html>

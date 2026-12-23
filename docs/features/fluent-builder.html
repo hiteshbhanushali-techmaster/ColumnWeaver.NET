@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Construct strongly-typed transformation schemas in C# using ColumnWeaver.NET's ParserConfigurationBuilder fluent API.">
+  <meta name="author" content="Hitesh Bhanushali">
+  <meta name="keywords" content="Fluent Configuration Builder C#, Fluent API Object Mapping .NET, ParserConfigurationBuilder, ColumnBuilder C#, strongly typed schema builder .NET">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Fluent Configuration Builder API in C# | ColumnWeaver.NET">
+  <meta property="og:description" content="Build and configure transformation pipelines fluently with auto-completion, method chaining, and type safety in ColumnWeaver.NET.">
+  <meta property="og:url" content="https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/features/fluent-builder.html">
+  <meta property="og:image" content="https://raw.githubusercontent.com/hiteshbhanushali-techmaster/ColumnWeaver.NET/main/docs/assets/columnweaver-mark.png">
+  <link rel="canonical" href="https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/features/fluent-builder.html">
+  <title>Fluent Configuration Builder API in C# | ColumnWeaver.NET</title>
+  <link rel="icon" type="image/png" sizes="128x128" href="../assets/columnweaver-icon.png">
+  <style>
+    :root { color-scheme:dark; --bg:#0b1020; --panel:#121a30; --line:#263452; --text:#edf4ff; --muted:#aab8d2; --cyan:#58d8ed; --blue:#7b9cff; --amber:#ffc879; }
+    * { box-sizing:border-box }
+    body { margin:0; background:radial-gradient(ellipse at 50% -20%,#233761 0,transparent 55%),var(--bg); color:var(--text); font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif }
+    a { color:var(--cyan) }
+    .wrap { width:min(1000px,calc(100% - 36px)); margin:auto }
+    header { padding:32px 0 24px; border-bottom:1px solid var(--line) }
+    nav { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:20px }
+    nav .brand { display:flex; align-items:center; color:var(--text); text-decoration:none; font-weight:700 }
+    nav .brand img { width:36px; height:36px; margin-right:10px; border-radius:8px }
+    nav .links { display:flex; flex-wrap:wrap; gap:16px }
+    nav .links a { color:var(--muted); text-decoration:none; font-size:.92rem }
+    nav .links a:hover { color:var(--text) }
+    .breadcrumbs { font-size:.85rem; color:var(--muted); margin-bottom:16px }
+    .breadcrumbs a { color:var(--muted); text-decoration:none }
+    .eyebrow { color:var(--cyan); font-weight:700; letter-spacing:.12em; text-transform:uppercase; font-size:.78rem }
+    h1 { margin:10px 0; font-size:clamp(2rem,4.5vw,3rem); line-height:1.15; letter-spacing:-.03em }
+    h2 { margin:38px 0 16px; font-size:1.55rem; letter-spacing:-.02em; border-bottom:1px solid var(--line); padding-bottom:8px }
+    h3 { margin:24px 0 8px; font-size:1.18rem }
+    p,li { color:var(--muted) }
+    strong { color:var(--text) }
+    code,pre { font-family:ui-monospace,SFMono-Regular,Consolas,monospace }
+    code { color:#d9e9ff; background:rgba(255,255,255,.06); padding:2px 6px; border-radius:4px; font-size:.9em }
+    pre { overflow:auto; padding:18px; background:#080d19; border:1px solid var(--line); border-radius:10px; color:#d9e9ff; font-size:.92rem; line-height:1.5 }
+    pre code { background:transparent; padding:0; border-radius:0 }
+    .callout { padding:18px 20px; background:var(--panel); border:1px solid var(--line); border-radius:12px; margin:20px 0 }
+    .meta-box { display:flex; flex-wrap:wrap; gap:18px; margin:20px 0; padding:14px 18px; background:rgba(22,33,59,.5); border:1px solid var(--line); border-radius:10px; font-size:.88rem; color:var(--muted) }
+    .meta-box span strong { color:var(--cyan) }
+    footer { padding:42px 0; border-top:1px solid var(--line); margin-top:60px; color:var(--muted); font-size:.9rem }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@type":"TechArticle",
+    "headline":"Fluent Configuration Builder API in C# with ColumnWeaver.NET",
+    "description":"How to construct strongly-typed formatting schemas fluently with ParserConfigurationBuilder in .NET.",
+    "author":{"@type":"Person","name":"Hitesh Bhanushali"},
+    "programmingLanguage":"C#",
+    "dependencies":"ColumnWeaver.NET (>= 1.0.3-beta)"
+  }
+  </script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <nav aria-label="Main navigation">
+        <a class="brand" href="../index.html"><img src="../assets/columnweaver-icon.png" alt="ColumnWeaver.NET icon"><strong>ColumnWeaver.NET</strong></a>
+        <div class="links">
+          <a href="../index.html">Home</a>
+          <a href="../features.html">Features Hub</a>
+          <a href="../questions.html">FAQ</a>
+          <a href="https://github.com/hiteshbhanushali-techmaster/ColumnWeaver.NET">GitHub</a>
+          <a href="https://www.nuget.org/packages/ColumnWeaver.NET/">NuGet</a>
+        </div>
+      </nav>
+      <div class="breadcrumbs"><a href="../index.html">Home</a> &gt; <a href="../features.html">Features</a> &gt; <span>Fluent Builder API</span></div>
+      <div class="eyebrow">Developer Experience</div>
+      <h1>Fluent Configuration Builder API in C#</h1>
+      <p class="lead">Define formatting pipelines with compile-time type safety, IDE IntelliSense auto-completion, and readable method chaining using <code>ParserConfigurationBuilder</code>.</p>
+      <div class="meta-box">
+        <span><strong>Status:</strong> IMPLEMENTED</span>
+        <span><strong>Target Frameworks:</strong> .NET Standard 2.0 (.NET 6/8/9+), .NET Framework 4.8</span>
+        <span><strong>Package:</strong> ColumnWeaver.NET 1.0.3-beta</span>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <h2>Why Use a Fluent Builder?</h2>
+    <p>While ColumnWeaver supports declarative JSON and XML configuration files for runtime external schemas, software developers frequently author transformation schemas directly in C#. The <code>ParserConfigurationBuilder</code> provides an intuitive, fluent syntax that eliminates verbose object initializers while automatically managing column ordering indexes.</p>
+
+    <h2>Builder API Overview</h2>
+    <h3>Root Configuration Methods</h3>
+    <ul>
+      <li><code>ParserConfigurationBuilder.Create()</code>: Instantiates a new fluent builder.</li>
+      <li><code>.WithGlobalSeparator(string)</code>: Sets the default delimiter inserted between columns.</li>
+      <li><code>.WithName(string)</code>: Assigns a configuration name for logging and diagnostics.</li>
+      <li><code>.WithAutoSort(bool)</code>: Determines whether columns sort by <code>Order</code> or list insertion.</li>
+      <li><code>.WithSeparatorPreservation(bool)</code>: Controls whether disabled columns consume separator slots.</li>
+      <li><code>.Build()</code>: Materializes the immutable <code>ParserConfiguration</code> instance.</li>
+    </ul>
+
+    <h3>Column Addition &amp; Configuration Callbacks</h3>
+    <p>Columns are added via typed builder methods with optional configuration lambdas (<code>Action&lt;ColumnBuilder&gt;</code>):</p>
+    <ul>
+      <li><code>.AddProperty(name, propertyPath, configure)</code></li>
+      <li><code>.AddFormula(name, expression, configure)</code></li>
+      <li><code>.AddConditional(name, condition, trueVal, falseVal, configure)</code></li>
+      <li><code>.AddFixedText(name, text, configure)</code></li>
+    </ul>
+
+    <h3><code>ColumnBuilder</code> Methods</h3>
+    <ul>
+      <li><code>.WithFormat(string)</code>: Invariant composite format string (e.g. <code>"N2"</code>, <code>"yyyy-MM-dd"</code>).</li>
+      <li><code>.WithCasing(CasingTransform)</code>: Casing transformation (<code>UpperCase</code>, <code>LowerCase</code>, <code>TitleCase</code>).</li>
+      <li><code>.WithMaxLength(int)</code>: Caps maximum emitted length.</li>
+      <li><code>.WithPadding(width, alignment, padChar)</code>: Applies fixed-width padding.</li>
+      <li><code>.WithPrefix(string)</code> / <code>.WithSuffix(string)</code>: Affixes tokens.</li>
+      <li><code>.WhenNull(strategy, defaultValue)</code>: Declares null fallback policy.</li>
+      <li><code>.Disabled()</code>: Disables the column in the generated pipeline.</li>
+    </ul>
+
+    <h2>Working C# Code Example</h2>
+    <pre><code>using System;
+using ColumnWeaver.NET;
+using ColumnWeaver.NET.Core.Enums;
+
+// Build configuration fluently
+var config = ParserConfigurationBuilder.Create()
+    .WithName("FinancialSummary")
+    .WithGlobalSeparator(" | ")
+    .AddProperty("Order ID", "Id")
+    .AddProperty("Customer", "Customer.Name")
+    .AddProperty("Gross", "TotalAmount", f => f.WithFormat("C2"))
+    .AddFormula("Tax", "${Gross} * 0.15", f => f.WithFormat("C2"))
+    .AddConditional("Priority", "TotalAmount >= 1000", "HIGH", "NORMAL", col => col.WithCasing(CasingTransform.UpperCase))
+    .AddFixedText("Flag", "[PROCESSED]")
+    .Build();
+
+var client = ColumnWeaverClient.Create(config);
+
+var sample = new
+{
+    Id          = 10042,
+    Customer    = new { Name = "Global Logistics LLC" },
+    TotalAmount = 2500.00m
+};
+
+Console.WriteLine(client.Parse(sample));
+// Output: 10042 | Global Logistics LLC | $2,500.00 | $375.00 | HIGH | [PROCESSED]</code></pre>
+
+    <h2>Related Guides &amp; Documentation</h2>
+    <ul>
+      <li><a href="nested-property-mapping.html">Nested Property Mapping &amp; Object Graphs</a></li>
+      <li><a href="formulas-and-expressions.html">Formula Columns &amp; Compiled Expressions</a></li>
+      <li><a href="fixed-width-formatting.html">Fixed-Width File Generation in C#</a></li>
+      <li><a href="../questions.html">Frequently Asked Questions &amp; Formatter Comparison</a></li>
+    </ul>
+  </main>
+  <footer>
+    <div class="wrap">
+      <p>&copy; 2026 Hitesh Bhanushali. Licensed under the MIT License.</p>
+      <p><a href="https://github.com/hiteshbhanushali-techmaster/ColumnWeaver.NET">GitHub Source</a> · <a href="https://www.nuget.org/packages/ColumnWeaver.NET/">NuGet Package (1.0.3-beta)</a></p>
+    </div>
+  </footer>
+</body>
+</html>

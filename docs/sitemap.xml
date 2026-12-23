@@ -1,23 +1,106 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <!-- Core Product Pages -->
   <url>
     <loc>https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/</loc>
-    <lastmod>2026-10-23</lastmod>
+    <lastmod>2026-11-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
   </url>
   <url>
     <loc>https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/features.html</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-11-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/questions.html</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-11-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- Technical Feature Guides -->
+  <url>
+    <loc>https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/features/nested-property-mapping.html</loc>
+    <lastmod>2026-11-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/features/fixed-width-formatting.html</loc>
+    <lastmod>2026-11-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/features/formulas-and-expressions.html</loc>
+    <lastmod>2026-11-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/features/conditional-transformations.html</loc>
+    <lastmod>2026-11-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/features/custom-functions.html</loc>
+    <lastmod>2026-11-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/features/batch-and-streaming.html</loc>
+    <lastmod>2026-11-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/features/fluent-builder.html</loc>
+    <lastmod>2026-11-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- Real-World Worked Examples -->
+  <url>
+    <loc>https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/examples/nested-object-to-csv.html</loc>
+    <lastmod>2026-11-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/examples/financial-trade-fixed-width.html</loc>
+    <lastmod>2026-11-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/examples/batch-streaming-export.html</loc>
+    <lastmod>2026-11-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/examples/custom-functions-pipeline.html</loc>
+    <lastmod>2026-11-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- AI Reference Documents -->
+  <url>
     <loc>https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/llms.txt</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-11-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/llms-full.txt</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-11-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
   </url>
 </urlset>

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Apply dynamic business rules, conditional branches, and multi-tier classification logic in C# with ColumnWeaver.NET conditional columns.">
+  <meta name="author" content="Hitesh Bhanushali">
+  <meta name="keywords" content="C# Rule-Based Transformation, Conditional Column Mapping .NET, C# Object Formatting Rules, business rules engine .NET, dynamic conditional mapping C#">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Conditional Mapping & Rule-Based Formatting in C# | ColumnWeaver.NET">
+  <meta property="og:description" content="Configure boolean branching, status code generation, and multi-tier classification rules in ColumnWeaver.NET.">
+  <meta property="og:url" content="https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/features/conditional-transformations.html">
+  <meta property="og:image" content="https://raw.githubusercontent.com/hiteshbhanushali-techmaster/ColumnWeaver.NET/main/docs/assets/columnweaver-mark.png">
+  <link rel="canonical" href="https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/features/conditional-transformations.html">
+  <title>Conditional Mapping &amp; Rule-Based Formatting in C# | ColumnWeaver.NET</title>
+  <link rel="icon" type="image/png" sizes="128x128" href="../assets/columnweaver-icon.png">
+  <style>
+    :root { color-scheme:dark; --bg:#0b1020; --panel:#121a30; --line:#263452; --text:#edf4ff; --muted:#aab8d2; --cyan:#58d8ed; --blue:#7b9cff; --amber:#ffc879; }
+    * { box-sizing:border-box }
+    body { margin:0; background:radial-gradient(ellipse at 50% -20%,#233761 0,transparent 55%),var(--bg); color:var(--text); font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif }
+    a { color:var(--cyan) }
+    .wrap { width:min(1000px,calc(100% - 36px)); margin:auto }
+    header { padding:32px 0 24px; border-bottom:1px solid var(--line) }
+    nav { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:20px }
+    nav .brand { display:flex; align-items:center; color:var(--text); text-decoration:none; font-weight:700 }
+    nav .brand img { width:36px; height:36px; margin-right:10px; border-radius:8px }
+    nav .links { display:flex; flex-wrap:wrap; gap:16px }
+    nav .links a { color:var(--muted); text-decoration:none; font-size:.92rem }
+    nav .links a:hover { color:var(--text) }
+    .breadcrumbs { font-size:.85rem; color:var(--muted); margin-bottom:16px }
+    .breadcrumbs a { color:var(--muted); text-decoration:none }
+    .eyebrow { color:var(--cyan); font-weight:700; letter-spacing:.12em; text-transform:uppercase; font-size:.78rem }
+    h1 { margin:10px 0; font-size:clamp(2rem,4.5vw,3rem); line-height:1.15; letter-spacing:-.03em }
+    h2 { margin:38px 0 16px; font-size:1.55rem; letter-spacing:-.02em; border-bottom:1px solid var(--line); padding-bottom:8px }
+    h3 { margin:24px 0 8px; font-size:1.18rem }
+    p,li { color:var(--muted) }
+    strong { color:var(--text) }
+    code,pre { font-family:ui-monospace,SFMono-Regular,Consolas,monospace }
+    code { color:#d9e9ff; background:rgba(255,255,255,.06); padding:2px 6px; border-radius:4px; font-size:.9em }
+    pre { overflow:auto; padding:18px; background:#080d19; border:1px solid var(--line); border-radius:10px; color:#d9e9ff; font-size:.92rem; line-height:1.5 }
+    pre code { background:transparent; padding:0; border-radius:0 }
+    .callout { padding:18px 20px; background:var(--panel); border:1px solid var(--line); border-radius:12px; margin:20px 0 }
+    .meta-box { display:flex; flex-wrap:wrap; gap:18px; margin:20px 0; padding:14px 18px; background:rgba(22,33,59,.5); border:1px solid var(--line); border-radius:10px; font-size:.88rem; color:var(--muted) }
+    .meta-box span strong { color:var(--cyan) }
+    footer { padding:42px 0; border-top:1px solid var(--line); margin-top:60px; color:var(--muted); font-size:.9rem }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@type":"TechArticle",
+    "headline":"Conditional Mapping & Rule-Based Formatting in C# with ColumnWeaver.NET",
+    "description":"How to configure boolean branching, conditional status codes, and multi-tier classification logic in .NET.",
+    "author":{"@type":"Person","name":"Hitesh Bhanushali"},
+    "programmingLanguage":"C#",
+    "dependencies":"ColumnWeaver.NET (>= 1.0.3-beta)"
+  }
+  </script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <nav aria-label="Main navigation">
+        <a class="brand" href="../index.html"><img src="../assets/columnweaver-icon.png" alt="ColumnWeaver.NET icon"><strong>ColumnWeaver.NET</strong></a>
+        <div class="links">
+          <a href="../index.html">Home</a>
+          <a href="../features.html">Features Hub</a>
+          <a href="../questions.html">FAQ</a>
+          <a href="https://github.com/hiteshbhanushali-techmaster/ColumnWeaver.NET">GitHub</a>
+          <a href="https://www.nuget.org/packages/ColumnWeaver.NET/">NuGet</a>
+        </div>
+      </nav>
+      <div class="breadcrumbs"><a href="../index.html">Home</a> &gt; <a href="../features.html">Features</a> &gt; <span>Conditional Transformations</span></div>
+      <div class="eyebrow">Rule-Based Transformation Engine</div>
+      <h1>Conditional Mapping &amp; Business Rules in C#</h1>
+      <p class="lead">Select status codes, apply conditional discounts, and build multi-tier business classification logic declaratively without cluttering domain entities.</p>
+      <div class="meta-box">
+        <span><strong>Status:</strong> IMPLEMENTED</span>
+        <span><strong>Target Frameworks:</strong> .NET Standard 2.0 (.NET 6/8/9+), .NET Framework 4.8</span>
+        <span><strong>Package:</strong> ColumnWeaver.NET 1.0.3-beta</span>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <h2>Why Rule-Based Formatting?</h2>
+    <p>Client integrations frequently demand conditional string representations: a trading counterpart requires buy orders formatted as <code>"B"</code> and sells as <code>"S"</code>; a banking partner requires transaction status codes mapped to <code>"CLR"</code>, <code>"PND"</code>, or <code>"REJ"</code> based on balance thresholds; an accounting feed applies customer loyalty tiers. Instead of writing custom <code>if/else</code> formatters for every integration, ColumnWeaver's <code>ConditionalColumn</code> puts this logic in configuration.</p>
+
+    <h2>Branch Syntax &amp; Capabilities</h2>
+    <ul>
+      <li><strong>Boolean Condition Expressions:</strong> Standard comparisons (<code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code>, <code>==</code>, <code>!=</code>) and logical operators (<code>&amp;&amp;</code>, <code>||</code>, <code>!</code>).</li>
+      <li><strong>Constant String Branches:</strong> Emits literals such as <code>TrueValue = "Active"</code>, <code>FalseValue = "Inactive"</code>.</li>
+      <li><strong>Column Forwarding:</strong> <code>FalseValue = "${Status}"</code> forwards the output of a prior column if the condition fails.</li>
+      <li><strong>Formula Branches (<code>=Expression</code>):</strong> If a branch value begins with <code>=</code>, the engine dynamically evaluates the formula expression on that branch (e.g. <code>TrueValue = "=UnitPrice * 0.9"</code>).</li>
+      <li><strong>Sub-72 ns Latency:</strong> In the published BenchmarkDotNet suite, conditional columns evaluate full rows in just <strong>71.68 ns</strong> allocating only 52 bytes per operation.</li>
+    </ul>
+
+    <h2>Multi-Tier Classification Rules</h2>
+    <p>By chaining conditional columns, you can model multi-level decision trees. For example, a customer classification pipeline can assign a baseline status, and a subsequent tier column can escalate high-value accounts while falling back to the baseline status:</p>
+
+    <h2>Working C# Code Example</h2>
+    <pre><code>using System;
+using ColumnWeaver.NET;
+using ColumnWeaver.NET.Core.Columns;
+using ColumnWeaver.NET.Core.ParserConfiguration;
+
+// Configure multi-tier customer status classification
+var config = new ParserConfiguration
+{
+    GlobalSeparator = ", ",
+    Columns =
+    {
+        new PropertyColumn { Name = "Customer", PropertyPath = "Name",    Order = 1 },
+        new PropertyColumn { Name = "Balance",  PropertyPath = "Balance", Order = 2 },
+
+        // Tier 1: Baseline VIP check
+        new ConditionalColumn
+        {
+            Name                = "Status",
+            ConditionExpression = "Balance >= 1000",
+            TrueValue           = "VIP",
+            FalseValue          = "Standard",
+            Order               = 3
+        },
+
+        // Tier 2: Premium Gold check (falls back to Tier 1 output)
+        new ConditionalColumn
+        {
+            Name                = "LoyaltyTier",
+            ConditionExpression = "Balance >= 10000",
+            TrueValue           = "GOLD_TIER",
+            FalseValue          = "${Status}", // References prior column output
+            Order               = 4
+        }
+    }
+};
+
+var client = ColumnWeaverClient.CreatePrecompiled(config);
+
+Console.WriteLine(client.Parse(new { Name = "Alice",   Balance = 500 }));
+// Output: Alice, 500, Standard, Standard
+
+Console.WriteLine(client.Parse(new { Name = "Bob",     Balance = 2500 }));
+// Output: Bob, 2500, VIP, VIP
+
+Console.WriteLine(client.Parse(new { Name = "Charlie", Balance = 15000 }));
+// Output: Charlie, 15000, VIP, GOLD_TIER</code></pre>
+
+    <h2>Related Guides &amp; Documentation</h2>
+    <ul>
+      <li><a href="formulas-and-expressions.html">Formula Columns &amp; Compiled Expressions</a></li>
+      <li><a href="custom-functions.html">Registering Custom C# Functions</a></li>
+      <li><a href="../examples/financial-trade-fixed-width.html">Trading Record Use Case</a></li>
+      <li><a href="../questions.html">Frequently Asked Questions &amp; Formatter Comparison</a></li>
+    </ul>
+  </main>
+  <footer>
+    <div class="wrap">
+      <p>&copy; 2026 Hitesh Bhanushali. Licensed under the MIT License.</p>
+      <p><a href="https://github.com/hiteshbhanushali-techmaster/ColumnWeaver.NET">GitHub Source</a> · <a href="https://www.nuget.org/packages/ColumnWeaver.NET/">NuGet Package (1.0.3-beta)</a></p>
+    </div>
+  </footer>
+</body>
+</html>

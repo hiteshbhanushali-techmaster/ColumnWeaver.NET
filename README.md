@@ -3,10 +3,10 @@
 **Client-specific data formatting without rewriting your application's transformation code.**
 
 [![Target](https://img.shields.io/badge/target-.NET%20Framework%204.8%20%7C%20.NET%20Standard%202.0-blue.svg)](#requirements-building)
-[![License: AGPL-3.0-or-later](https://img.shields.io/badge/License-AGPL--3.0--or--later-blue.svg)](#license)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](#license)
 [![NuGet](https://img.shields.io/nuget/v/ColumnWeaver.NET.svg)](https://www.nuget.org/packages/ColumnWeaver.NET/)
 
-**Repository:** [GitHub](https://github.com/hiteshbhanushali-techmaster/ColumnWeaver.NET) · **NuGet:** [ColumnWeaver.NET](https://www.nuget.org/packages/ColumnWeaver.NET/) · **Documentation and project site:** [ColumnWeaver.NET](https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/) · [Common questions](https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/questions.html) · **AI-readable project summary:** [llms.txt](https://github.com/hiteshbhanushali-techmaster/ColumnWeaver.NET/blob/main/docs/llms.txt) · [Full AI reference](https://github.com/hiteshbhanushali-techmaster/ColumnWeaver.NET/blob/main/docs/llms-full.txt) · [Source-verified feature and configurator guide](https://github.com/hiteshbhanushali-techmaster/ColumnWeaver.NET/blob/main/docs/features.md) · **Full logo:** [PNG](https://raw.githubusercontent.com/hiteshbhanushali-techmaster/ColumnWeaver.NET/main/Logo.png) · **Compact mark:** [PNG](https://raw.githubusercontent.com/hiteshbhanushali-techmaster/ColumnWeaver.NET/main/docs/assets/columnweaver-mark.png) · **Package icon:** [128×128 PNG](https://raw.githubusercontent.com/hiteshbhanushali-techmaster/ColumnWeaver.NET/main/docs/assets/columnweaver-icon.png)
+**Repository:** [GitHub](https://github.com/hiteshbhanushali-techmaster/ColumnWeaver.NET) · **NuGet:** [ColumnWeaver.NET](https://www.nuget.org/packages/ColumnWeaver.NET/) · **Documentation:** [Website](https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/) · [Features Hub](https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/features.html) · [Common questions](https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/questions.html) · [50-Feature Audit](docs/feature-audit/FEATURE_AUDIT.md) · **AI Reference:** [llms.txt](https://github.com/hiteshbhanushali-techmaster/ColumnWeaver.NET/blob/main/docs/llms.txt) · [Full AI reference](https://github.com/hiteshbhanushali-techmaster/ColumnWeaver.NET/blob/main/docs/llms-full.txt) · [Feature Guide](https://github.com/hiteshbhanushali-techmaster/ColumnWeaver.NET/blob/main/docs/features.md) · **Logos:** [PNG](https://raw.githubusercontent.com/hiteshbhanushali-techmaster/ColumnWeaver.NET/main/Logo.png) · [Mark](https://raw.githubusercontent.com/hiteshbhanushali-techmaster/ColumnWeaver.NET/main/docs/assets/columnweaver-mark.png) · [Icon](https://raw.githubusercontent.com/hiteshbhanushali-techmaster/ColumnWeaver.NET/main/docs/assets/columnweaver-icon.png)
 
 For help choosing between schema-based formatting, template engines, and CSV libraries, see [the formatter comparison](https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/questions.html#choosing-a-formatting-library).
 
@@ -199,6 +199,59 @@ client.Freeze();
 
 ---
 
+## In-Depth Feature Guides
+
+Explore dedicated architecture and implementation guides with copy-pasteable C# code, input/output samples, and API references:
+
+| Feature Guide | Focus Area | Key APIs & Capabilities |
+|---|---|---|
+| [Nested Property Mapping](docs/features/nested-property-mapping.html) | Deep Object Traversal | Dot-notation (`Customer.Address.City`), reflection caching, null short-circuiting, indexer access |
+| [Fixed-Width Formatting](docs/features/fixed-width-formatting.html) | Positional Export Files | `PadLeft`, `PadRight`, `PadChar`, `MaxLength`, alignment, banking/clearinghouse flat files |
+| [Formulas & Expressions](docs/features/formulas-and-expressions.html) | Calculation Pipeline | Arithmetic, cross-column references (`${Gross}`), variables (`${TaxRate}`), Lambda vs NCalc fallback |
+| [Conditional Transformations](docs/features/conditional-transformations.html) | Rule-Based Branching | Boolean conditions (`Quantity > 100`), multi-tier rules, ternary evaluation, status codes |
+| [Custom Functions](docs/features/custom-functions.html) | Extensible C# Delegates | `ICustomFunctionRegistry`, deterministic delegates, masking, domain calculations |
+| [Batch & Streaming Processing](docs/features/batch-and-streaming.html) | High-Throughput Pipelines | `ParseMany`, single-pass forward-only streaming, precompiled clients (`~107 ns`), zero-buffer exports |
+| [Fluent Configuration Builder](docs/features/fluent-builder.html) | Strongly-Typed Fluent API | `ParserConfigurationBuilder`, compile-time schema authoring, chainable column definitions |
+
+For a complete matrix of all 50 audited capabilities, see the [50-Feature Audit](docs/feature-audit/FEATURE_AUDIT.md) and [Feature Matrix CSV](docs/feature-audit/FEATURE_MATRIX.csv).
+
+---
+
+## Runnable Code Examples
+
+The repository includes 16 standalone, self-contained examples in [`examples/Program.cs`](examples/Program.cs). Run all examples on Windows or Linux with:
+
+```bash
+dotnet run --project examples/ColumnWeaver.NET.Examples.csproj -c Release
+```
+
+| # | Example Name | Scenario / Output Format | Key Features Demonstrated |
+|---|---|---|---|
+| 01 | `Example01_BasicDelimited` | Delimited text (CSV/Pipe) | Basic property extraction, global separator override |
+| 02 | `Example02_FormulasAndMath` | Financial calculations | Arithmetic formulas, custom number formatting (`F2`) |
+| 03 | `Example03_ConditionalColumns` | Order status classification | Boolean condition branching, True/False values |
+| 04 | `Example04_CustomFunctions` | Sensitive data masking | `ICustomFunctionRegistry`, delegate registration and execution |
+| 05 | `Example05_FixedTextLabels` | Record markers & headers | `FixedTextColumn`, constant delimiters, record prefixes |
+| 06 | `Example06_NullHandlingAndFallbacks` | Missing data handling | `NullHandlingStrategy`, fallback values for null references |
+| 07 | `Example07_FormattingOptions` | Formatted text fields | Trimming, uppercase/lowercase, padding, prefix/suffix |
+| 08 | `Example08_SequentialReplacementRules` | Code translation / mapping | Sequential regex/string replacement rules on column outputs |
+| 09 | `Example09_DynamicVariableStore` | Dynamic parameterization | Injecting runtime variables (`${TaxRate}`, `${Prefix}`) |
+| 10 | `Example10_FluentBuilderApi` | Code-first configuration | `ParserConfigurationBuilder` fluent C# authoring syntax |
+| 11 | `Example11_ClientSpecificTradingRecords` | Multi-client trading feeds | Single input object rendered into divergent broker schemas |
+| 12 | `Example12_FixedWidthBankingRecord` | Positional flat file (NACHA/ACH) | Fixed-width columns, character padding, precise alignment |
+| 13 | `Example13_NestedObjectHierarchy` | Deeply nested POCOs | Multi-level dot notation, null short-circuiting with fallbacks |
+| 14 | `Example14_StreamingFileExport` | Large file export | Safe forward-only streaming via `ParseMany` directly to disk |
+| 15 | `Example15_DynamicSchemaMutation` | Dynamic column addition | Automatic plan invalidation on configuration mutation |
+| 16 | `Example16_ConfigurationSerialization` | Schema persistence | Round-trip JSON and XML configuration import and export |
+
+Detailed worked walkthroughs are also available on the website:
+- [Nested Customer Object to CSV](docs/examples/nested-object-to-csv.html)
+- [Financial Trade Record to Fixed-Width](docs/examples/financial-trade-fixed-width.html)
+- [Batch and Streaming File Export](docs/examples/batch-streaming-export.html)
+- [Custom Functions and Data Masking Pipeline](docs/examples/custom-functions-pipeline.html)
+
+---
+
 ## WinForms Configurator & Architecture
 
 The WinForms application (`ColumnWeaver.NET.UI.exe`) provides interactive editing and testing:
@@ -322,6 +375,12 @@ BenchmarkDotNet 0.13.12 on Windows 11 / .NET 8.0.1 did not identify the processo
 | Web UI / Blazor configurator | **Planned (V3)** | Browser-based pipeline designer |
 | REST API & AI-Agent integration | **Planned (V3)** | HTTP service for remote parsing pipelines |
 
+For the complete 50-feature audit report, status classification, code evidence, and roadmap alignment, see:
+- [50-Feature Audit Report](docs/feature-audit/FEATURE_AUDIT.md)
+- [Feature Matrix CSV](docs/feature-audit/FEATURE_MATRIX.csv)
+- [Roadmap Reconciliation & Milestones](docs/feature-audit/EXISTING_ROADMAP.md)
+- [Documentation & Discoverability Plan](docs/feature-audit/DISCOVERABILITY_PLAN.md)
+
 ---
 
 ## Requirements & Building
@@ -354,8 +413,6 @@ Concept and project direction: **Hitesh Bhanushali**. AI-assisted development to
 
 ## License
 
-ColumnWeaver.NET is licensed under the **GNU Affero General Public License v3 or any later version** (AGPL-3.0-or-later). See [LICENSE](https://github.com/hiteshbhanushali-techmaster/ColumnWeaver.NET/blob/main/LICENSE) for the SPDX identifier and link to the full license text.
+ColumnWeaver.NET is licensed under the **MIT License**. See [LICENSE](https://github.com/hiteshbhanushali-techmaster/ColumnWeaver.NET/blob/main/LICENSE) for the full license text.
 
-Organizations that need to embed ColumnWeaver.NET in a proprietary or closed-source product may request a separate commercial license from the rights holder by emailing [Hitesh Bhanushali](mailto:hitesh.bhanushali.techmaster@gmail.com). Commercial scope, fees, and support terms are not yet published; until a separate agreement is signed, the AGPL applies. The commercial option does not take away rights already granted under the AGPL. See [COMMERCIAL-LICENSING.md](https://github.com/hiteshbhanushali-techmaster/ColumnWeaver.NET/blob/main/COMMERCIAL-LICENSING.md) for the current policy and important scope notes.
-
-The software license applies to the library code; it does not impose a separate fee or permission requirement on ordinary output strings or records generated by using the library. The output may still be subject to rights based on its content. AGPL copyleft can affect distribution of applications incorporating the library, and the AGPL has extra source-offer requirements for modified versions used over a network. Organizations should review the full license for their architecture.
+You may freely use, modify, distribute, and embed ColumnWeaver.NET in both open-source and proprietary commercial applications under the MIT terms. Previously published prerelease packages (`1.0.0-beta` through `1.0.3-beta`) were released under `AGPL-3.0-or-later`; see [COMMERCIAL-LICENSING.md](https://github.com/hiteshbhanushali-techmaster/ColumnWeaver.NET/blob/main/COMMERCIAL-LICENSING.md) for the transition note.

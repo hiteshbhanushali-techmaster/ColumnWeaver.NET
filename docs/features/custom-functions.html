@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Plug custom C# business logic into transformation pipelines with ColumnWeaver.NET's ICustomFunctionRegistry and CustomFunctionColumn.">
+  <meta name="author" content="Hitesh Bhanushali">
+  <meta name="keywords" content="C# Custom Function Data Pipeline, Extensible Data Transformation .NET, Custom Function Registry C#, ICustomFunctionRegistry, CustomFunctionColumn .NET">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Custom Function Registry & Plugin Extensibility in C# | ColumnWeaver.NET">
+  <meta property="og:description" content="Register domain delegates, data masking functions, and custom conversions in ColumnWeaver.NET pipelines.">
+  <meta property="og:url" content="https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/features/custom-functions.html">
+  <meta property="og:image" content="https://raw.githubusercontent.com/hiteshbhanushali-techmaster/ColumnWeaver.NET/main/docs/assets/columnweaver-mark.png">
+  <link rel="canonical" href="https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/features/custom-functions.html">
+  <title>Custom Function Registry &amp; Extensibility in C# | ColumnWeaver.NET</title>
+  <link rel="icon" type="image/png" sizes="128x128" href="../assets/columnweaver-icon.png">
+  <style>
+    :root { color-scheme:dark; --bg:#0b1020; --panel:#121a30; --line:#263452; --text:#edf4ff; --muted:#aab8d2; --cyan:#58d8ed; --blue:#7b9cff; --amber:#ffc879; }
+    * { box-sizing:border-box }
+    body { margin:0; background:radial-gradient(ellipse at 50% -20%,#233761 0,transparent 55%),var(--bg); color:var(--text); font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif }
+    a { color:var(--cyan) }
+    .wrap { width:min(1000px,calc(100% - 36px)); margin:auto }
+    header { padding:32px 0 24px; border-bottom:1px solid var(--line) }
+    nav { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:20px }
+    nav .brand { display:flex; align-items:center; color:var(--text); text-decoration:none; font-weight:700 }
+    nav .brand img { width:36px; height:36px; margin-right:10px; border-radius:8px }
+    nav .links { display:flex; flex-wrap:wrap; gap:16px }
+    nav .links a { color:var(--muted); text-decoration:none; font-size:.92rem }
+    nav .links a:hover { color:var(--text) }
+    .breadcrumbs { font-size:.85rem; color:var(--muted); margin-bottom:16px }
+    .breadcrumbs a { color:var(--muted); text-decoration:none }
+    .eyebrow { color:var(--cyan); font-weight:700; letter-spacing:.12em; text-transform:uppercase; font-size:.78rem }
+    h1 { margin:10px 0; font-size:clamp(2rem,4.5vw,3rem); line-height:1.15; letter-spacing:-.03em }
+    h2 { margin:38px 0 16px; font-size:1.55rem; letter-spacing:-.02em; border-bottom:1px solid var(--line); padding-bottom:8px }
+    h3 { margin:24px 0 8px; font-size:1.18rem }
+    p,li { color:var(--muted) }
+    strong { color:var(--text) }
+    code,pre { font-family:ui-monospace,SFMono-Regular,Consolas,monospace }
+    code { color:#d9e9ff; background:rgba(255,255,255,.06); padding:2px 6px; border-radius:4px; font-size:.9em }
+    pre { overflow:auto; padding:18px; background:#080d19; border:1px solid var(--line); border-radius:10px; color:#d9e9ff; font-size:.92rem; line-height:1.5 }
+    pre code { background:transparent; padding:0; border-radius:0 }
+    .callout { padding:18px 20px; background:var(--panel); border:1px solid var(--line); border-radius:12px; margin:20px 0 }
+    .meta-box { display:flex; flex-wrap:wrap; gap:18px; margin:20px 0; padding:14px 18px; background:rgba(22,33,59,.5); border:1px solid var(--line); border-radius:10px; font-size:.88rem; color:var(--muted) }
+    .meta-box span strong { color:var(--cyan) }
+    footer { padding:42px 0; border-top:1px solid var(--line); margin-top:60px; color:var(--muted); font-size:.9rem }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@type":"TechArticle",
+    "headline":"Custom Function Registry & Plugin Extensibility in C# with ColumnWeaver.NET",
+    "description":"How to register custom C# functions and domain plugins into ColumnWeaver.NET pipelines using ICustomFunctionRegistry.",
+    "author":{"@type":"Person","name":"Hitesh Bhanushali"},
+    "programmingLanguage":"C#",
+    "dependencies":"ColumnWeaver.NET (>= 1.0.3-beta)"
+  }
+  </script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <nav aria-label="Main navigation">
+        <a class="brand" href="../index.html"><img src="../assets/columnweaver-icon.png" alt="ColumnWeaver.NET icon"><strong>ColumnWeaver.NET</strong></a>
+        <div class="links">
+          <a href="../index.html">Home</a>
+          <a href="../features.html">Features Hub</a>
+          <a href="../questions.html">FAQ</a>
+          <a href="https://github.com/hiteshbhanushali-techmaster/ColumnWeaver.NET">GitHub</a>
+          <a href="https://www.nuget.org/packages/ColumnWeaver.NET/">NuGet</a>
+        </div>
+      </nav>
+      <div class="breadcrumbs"><a href="../index.html">Home</a> &gt; <a href="../features.html">Features</a> &gt; <span>Custom Functions</span></div>
+      <div class="eyebrow">Clean Architecture Extensibility</div>
+      <h1>Custom Function Registry &amp; Extensibility in C#</h1>
+      <p class="lead">Integrate arbitrary domain logic, security masking, proprietary hashing, and complex conversions directly into your parsing schemas with Clean Architecture contracts.</p>
+      <div class="meta-box">
+        <span><strong>Status:</strong> IMPLEMENTED</span>
+        <span><strong>Target Frameworks:</strong> .NET Standard 2.0 (.NET 6/8/9+), .NET Framework 4.8</span>
+        <span><strong>Package:</strong> ColumnWeaver.NET 1.0.3-beta</span>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <h2>Built-In Utility Functions</h2>
+    <p>ColumnWeaver.NET provides <code>DefaultFunctionRegistry</code> pre-loaded with high-frequency string utilities:</p>
+    <ul>
+      <li><code>Upper(val)</code>: Converts string to uppercase.</li>
+      <li><code>Lower(val)</code>: Converts string to lowercase.</li>
+      <li><code>Trim(val)</code>: Trims leading and trailing whitespace.</li>
+      <li><code>Concat(a, b, ...)</code>: Concatenates arbitrary argument sequences.</li>
+      <li><code>Format(pattern, args...)</code>: Applies standard .NET composite formatting.</li>
+      <li><code>Substring(str, len)</code> / <code>Substring(str, start, len)</code>: Safe substring slicing.</li>
+      <li><code>Replace(str, oldVal, newVal)</code>: String replacement.</li>
+      <li><code>IIf(cond, trueVal, falseVal)</code>: Inline conditional selection.</li>
+    </ul>
+
+    <h2>Registering Domain Functions</h2>
+    <p>When requirements exceed built-in functions (e.g. credit card masking, complex checksum generation, or custom financial tax calculations), consumers register C# delegates with <code>ICustomFunctionRegistry</code>. Function delegates receive the source object and parameter list, returning an evaluated result.</p>
+
+    <h2>Working C# Code Example</h2>
+    <pre><code>using System;
+using System.Collections.Generic;
+using ColumnWeaver.NET.Application.Engine;
+using ColumnWeaver.NET.Core.Columns;
+using ColumnWeaver.NET.Core.ParserConfiguration;
+using ColumnWeaver.NET.Infrastructure;
+using ColumnWeaver.NET.Infrastructure.ExpressionEngine;
+using ColumnWeaver.NET.Infrastructure.PropertyResolution;
+
+// 1. Build and configure the function registry
+var registry = new DefaultFunctionRegistry();
+
+// Register "MaskCard": masks all but the last 4 digits of a card number
+registry.Register(
+    name: "MaskCard",
+    handler: (source, args) =>
+    {
+        if (args.Count == 0 || string.IsNullOrEmpty(args[0])) return string.Empty;
+        var card = args[0].Trim();
+        if (card.Length <= 4) return card;
+        return new string('*', card.Length - 4) + card.Substring(card.Length - 4);
+    },
+    returnType: typeof(string),
+    parameterTypes: new[] { typeof(string) }
+);
+
+// 2. Wire the registry into the compiled engine
+var resolver       = new ReflectionPropertyResolver();
+var expressionEng  = new NCalcExpressionEngine(resolver);
+var lambdaEngine   = new LambdaExpressionEngine(expressionEng);
+var compiledEngine = new CompiledParserEngine(resolver, lambdaEngine, registry);
+
+// 3. Define schema utilizing the custom function
+var config = new ParserConfiguration
+{
+    GlobalSeparator = " | ",
+    Columns =
+    {
+        new PropertyColumn { Name = "Customer", PropertyPath = "CustomerName", Order = 1 },
+        new PropertyColumn { Name = "CardNum",  PropertyPath = "CardNumber",   Order = 2 },
+        new CustomFunctionColumn
+        {
+            Name         = "ProtectedCard",
+            FunctionName = "MaskCard",
+            Parameters   = { "${CardNum}" },
+            Order        = 3
+        }
+    }
+};
+
+// 4. Parse transaction
+var payment = new { CustomerName = "Elena Fisher", CardNumber = "4111222233334567" };
+string result = compiledEngine.Parse(config, payment, payment.GetType());
+
+Console.WriteLine(result);
+// Output: Elena Fisher | 4111222233334567 | ************4567</code></pre>
+
+    <h2>Related Guides &amp; Documentation</h2>
+    <ul>
+      <li><a href="../examples/custom-functions-pipeline.html">Worked Example: Custom Domain Functions in Data Pipeline</a></li>
+      <li><a href="formulas-and-expressions.html">Formula Columns &amp; Compiled Expressions</a></li>
+      <li><a href="conditional-transformations.html">Conditional Mapping &amp; Business Rules</a></li>
+      <li><a href="../questions.html">Frequently Asked Questions &amp; Formatter Comparison</a></li>
+    </ul>
+  </main>
+  <footer>
+    <div class="wrap">
+      <p>&copy; 2026 Hitesh Bhanushali. Licensed under the MIT License.</p>
+      <p><a href="https://github.com/hiteshbhanushali-techmaster/ColumnWeaver.NET">GitHub Source</a> · <a href="https://www.nuget.org/packages/ColumnWeaver.NET/">NuGet Package (1.0.3-beta)</a></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Step-by-step C# guide registering domain delegates, PCI DSS data masking, and scoring classification in ColumnWeaver.NET pipelines.">
+  <meta name="author" content="Hitesh Bhanushali">
+  <meta name="keywords" content="Custom Function Column C#, Data Masking and Classification .NET, Extensible Data Transformation Pipeline .NET, PCI DSS masking C#, ICustomFunctionRegistry example">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Custom Domain Functions in Data Pipeline in C# | ColumnWeaver.NET">
+  <meta property="og:description" content="Plug security masking and domain algorithms into transformation pipelines with ColumnWeaver.NET.">
+  <meta property="og:url" content="https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/examples/custom-functions-pipeline.html">
+  <meta property="og:image" content="https://raw.githubusercontent.com/hiteshbhanushali-techmaster/ColumnWeaver.NET/main/docs/assets/columnweaver-mark.png">
+  <link rel="canonical" href="https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/examples/custom-functions-pipeline.html">
+  <title>Custom Domain Functions in Data Pipeline in C# | ColumnWeaver.NET</title>
+  <link rel="icon" type="image/png" sizes="128x128" href="../assets/columnweaver-icon.png">
+  <style>
+    :root { color-scheme:dark; --bg:#0b1020; --panel:#121a30; --line:#263452; --text:#edf4ff; --muted:#aab8d2; --cyan:#58d8ed; --blue:#7b9cff; --amber:#ffc879; }
+    * { box-sizing:border-box }
+    body { margin:0; background:radial-gradient(ellipse at 50% -20%,#233761 0,transparent 55%),var(--bg); color:var(--text); font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif }
+    a { color:var(--cyan) }
+    .wrap { width:min(1000px,calc(100% - 36px)); margin:auto }
+    header { padding:32px 0 24px; border-bottom:1px solid var(--line) }
+    nav { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:20px }
+    nav .brand { display:flex; align-items:center; color:var(--text); text-decoration:none; font-weight:700 }
+    nav .brand img { width:36px; height:36px; margin-right:10px; border-radius:8px }
+    nav .links { display:flex; flex-wrap:wrap; gap:16px }
+    nav .links a { color:var(--muted); text-decoration:none; font-size:.92rem }
+    nav .links a:hover { color:var(--text) }
+    .breadcrumbs { font-size:.85rem; color:var(--muted); margin-bottom:16px }
+    .breadcrumbs a { color:var(--muted); text-decoration:none }
+    .eyebrow { color:var(--cyan); font-weight:700; letter-spacing:.12em; text-transform:uppercase; font-size:.78rem }
+    h1 { margin:10px 0; font-size:clamp(2rem,4.5vw,3rem); line-height:1.15; letter-spacing:-.03em }
+    h2 { margin:38px 0 16px; font-size:1.55rem; letter-spacing:-.02em; border-bottom:1px solid var(--line); padding-bottom:8px }
+    h3 { margin:24px 0 8px; font-size:1.18rem }
+    p,li { color:var(--muted) }
+    strong { color:var(--text) }
+    code,pre { font-family:ui-monospace,SFMono-Regular,Consolas,monospace }
+    code { color:#d9e9ff; background:rgba(255,255,255,.06); padding:2px 6px; border-radius:4px; font-size:.9em }
+    pre { overflow:auto; padding:18px; background:#080d19; border:1px solid var(--line); border-radius:10px; color:#d9e9ff; font-size:.92rem; line-height:1.5 }
+    pre code { background:transparent; padding:0; border-radius:0 }
+    .callout { padding:18px 20px; background:var(--panel); border:1px solid var(--line); border-radius:12px; margin:20px 0 }
+    .meta-box { display:flex; flex-wrap:wrap; gap:18px; margin:20px 0; padding:14px 18px; background:rgba(22,33,59,.5); border:1px solid var(--line); border-radius:10px; font-size:.88rem; color:var(--muted) }
+    .meta-box span strong { color:var(--cyan) }
+    footer { padding:42px 0; border-top:1px solid var(--line); margin-top:60px; color:var(--muted); font-size:.9rem }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@type":"HowTo",
+    "name":"Plug Custom Functions into Data Pipelines in C# with ColumnWeaver.NET",
+    "description":"Step-by-step guide to registering and invoking custom C# business logic in ColumnWeaver.NET.",
+    "author":{"@type":"Person","name":"Hitesh Bhanushali"},
+    "programmingLanguage":"C#"
+  }
+  </script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <nav aria-label="Main navigation">
+        <a class="brand" href="../index.html"><img src="../assets/columnweaver-icon.png" alt="ColumnWeaver.NET icon"><strong>ColumnWeaver.NET</strong></a>
+        <div class="links">
+          <a href="../index.html">Home</a>
+          <a href="../features.html">Features Hub</a>
+          <a href="../questions.html">FAQ</a>
+          <a href="https://github.com/hiteshbhanushali-techmaster/ColumnWeaver.NET">GitHub</a>
+          <a href="https://www.nuget.org/packages/ColumnWeaver.NET/">NuGet</a>
+        </div>
+      </nav>
+      <div class="breadcrumbs"><a href="../index.html">Home</a> &gt; <a href="../features.html">Examples</a> &gt; <span>Custom Functions</span></div>
+      <div class="eyebrow">Worked Example</div>
+      <h1>Custom Domain Functions in Data Pipeline in C#</h1>
+      <p class="lead">Register specialized domain algorithms, credit card masking, and scoring heuristics into ColumnWeaver pipelines via <code>ICustomFunctionRegistry</code>.</p>
+      <div class="meta-box">
+        <span><strong>Use Case:</strong> Security Data Masking &amp; Rating</span>
+        <span><strong>Components:</strong> <code>DefaultFunctionRegistry</code>, <code>CustomFunctionColumn</code></span>
+        <span><strong>Package:</strong> ColumnWeaver.NET 1.0.3-beta</span>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <h2>The Problem</h2>
+    <p>Financial, healthcare, and security export workflows must apply specialized logic that cannot be expressed purely via simple mathematical formulas: credit card numbers must be masked according to PCI DSS standards; risk scores must be classified via non-linear rating algorithms; or custom tokens must be generated using proprietary hashing routines.</p>
+
+    <h2>Solution with ColumnWeaver.NET</h2>
+    <p>By registering C# delegates with <code>DefaultFunctionRegistry</code> and configuring <code>CustomFunctionColumn</code>, you keep domain algorithms decoupled while enabling output schemas to invoke them dynamically.</p>
+
+    <h2>Complete C# Code</h2>
+    <pre><code>using System;
+using System.Collections.Generic;
+using ColumnWeaver.NET.Application.Engine;
+using ColumnWeaver.NET.Core.Columns;
+using ColumnWeaver.NET.Core.ParserConfiguration;
+using ColumnWeaver.NET.Infrastructure;
+using ColumnWeaver.NET.Infrastructure.ExpressionEngine;
+using ColumnWeaver.NET.Infrastructure.PropertyResolution;
+
+// 1. Instantiate registry and register domain functions
+var registry = new DefaultFunctionRegistry();
+
+// Function 1: Right-pad string to exactly 10 characters
+registry.Register(
+    name: "Pad10",
+    handler: (source, args) =>
+    {
+        var text = args.Count > 0 ? args[0] : string.Empty;
+        return text.PadRight(10);
+    },
+    returnType: typeof(string),
+    parameterTypes: new[] { typeof(string) }
+);
+
+// Function 2: Classify candidate score into Rating Tier
+registry.Register(
+    name: "Classify",
+    handler: (source, args) =>
+    {
+        if (args.Count == 0) return "UNKNOWN";
+        return double.TryParse(args[0], out double score)
+            ? score >= 80 ? "HIGH" : score >= 50 ? "MEDIUM" : "LOW"
+            : "UNKNOWN";
+    },
+    returnType: typeof(string),
+    parameterTypes: null // Accepts any numeric string
+);
+
+// 2. Build the execution engine wiring the registry
+var resolver       = new ReflectionPropertyResolver();
+var expressionEng  = new NCalcExpressionEngine(resolver);
+var lambdaEngine   = new LambdaExpressionEngine(expressionEng);
+var compiledEngine = new CompiledParserEngine(resolver, lambdaEngine, registry);
+
+// 3. Define schema referencing the custom functions
+var config = new ParserConfiguration
+{
+    GlobalSeparator = " | ",
+    Columns =
+    {
+        new PropertyColumn { Name = "Candidate", PropertyPath = "Name",  Order = 1 },
+        new PropertyColumn { Name = "ScoreVal",  PropertyPath = "Score", Order = 2 },
+        new CustomFunctionColumn
+        {
+            Name         = "PaddedName",
+            FunctionName = "Pad10",
+            Parameters   = { "${Candidate}" },
+            Order        = 3
+        },
+        new CustomFunctionColumn
+        {
+            Name         = "Rating",
+            FunctionName = "Classify",
+            Parameters   = { "${ScoreVal}" },
+            Order        = 4
+        }
+    }
+};
+
+// 4. Transform candidate evaluations
+var candidates = new[]
+{
+    new { Name = "Alice", Score = 92.0 },
+    new { Name = "Bob",   Score = 63.0 },
+    new { Name = "Carol", Score = 41.0 }
+};
+
+foreach (var c in candidates)
+{
+    string row = compiledEngine.Parse(config, c, c.GetType());
+    Console.WriteLine(row);
+}
+
+// Output:
+// Alice | 92 | Alice      | HIGH
+// Bob | 63 | Bob        | MEDIUM
+// Carol | 41 | Carol      | LOW</code></pre>
+
+    <h2>Related Guides</h2>
+    <ul>
+      <li><a href="../features/custom-functions.html">Feature Guide: Custom Function Registry</a></li>
+      <li><a href="../features/formulas-and-expressions.html">Feature Guide: Formula Columns &amp; Compiled Expressions</a></li>
+      <li><a href="nested-object-to-csv.html">Worked Example: Nested Object to CSV Export</a></li>
+    </ul>
+  </main>
+  <footer>
+    <div class="wrap">
+      <p>&copy; 2026 Hitesh Bhanushali. Licensed under the MIT License.</p>
+      <p><a href="https://github.com/hiteshbhanushali-techmaster/ColumnWeaver.NET">GitHub Source</a> · <a href="https://www.nuget.org/packages/ColumnWeaver.NET/">NuGet Package (1.0.3-beta)</a></p>
+    </div>
+  </footer>
+</body>
+</html>

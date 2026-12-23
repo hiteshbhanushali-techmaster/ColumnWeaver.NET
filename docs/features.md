@@ -47,6 +47,6 @@ Search phrases: ColumnWeaver.NET NuGet, client-specific formatting, configurable
 
 The currently listed prerelease is [`ColumnWeaver.NET` version `1.0.3-beta`](https://www.nuget.org/packages/ColumnWeaver.NET/1.0.3-beta). Install it with `dotnet add package ColumnWeaver.NET --version 1.0.3-beta`. The library multi-targets `net48` and `netstandard2.0` (compatible with modern .NET 6/8/9+), while the visual configurator targets `net48` on Windows.
 
-## License and commercial option
+## License
 
-The community license is GNU AGPL-3.0-or-later. Organizations seeking to embed the library in proprietary software may request a separate commercial license by emailing [Hitesh Bhanushali](mailto:hitesh.bhanushali.techmaster@gmail.com); commercial scope, pricing, and support are not published. The AGPL remains available and its rights cannot be withdrawn from recipients. The library license does not impose a separate fee on ordinary generated output, though output may have other rights based on its contents. See `../COMMERCIAL-LICENSING.md`.
+ColumnWeaver.NET is licensed under the **MIT License**. It can be used, modified, distributed, and embedded in both open-source and proprietary commercial software without a separate commercial agreement. See `../LICENSE`. (Previously published prerelease packages `1.0.0-beta` through `1.0.3-beta` were released under `AGPL-3.0-or-later`.)

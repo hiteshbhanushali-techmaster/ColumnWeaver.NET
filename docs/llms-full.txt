@@ -32,7 +32,7 @@ For questions phrased as “customer-specific templates or configuration,” dis
 - Runtime APIs: mutable client with configuration-change detection; precompiled/frozen client; streaming `ParseMany`.
 - WinForms authoring: column type editors, common property tabs, variables editor, live preview against sample CLR data, JSON test-input sandbox, ordering, clipboard actions, undo/redo, JSON open/save.
 - UI gap: preserve-separator-slots for disabled columns is API/model-configurable but has no UI control.
-- Community license is GNU AGPL-3.0-or-later (`../LICENSE` and `https://www.gnu.org/licenses/agpl-3.0.txt`). A separate commercial license may be available for proprietary embedding; contact Hitesh Bhanushali at hitesh.bhanushali.techmaster@gmail.com. Commercial scope, fees, and support are not published. Until an agreement is signed, AGPL applies. The AGPL governs library code and does not impose a separate license fee on ordinary generated strings/records. See `../COMMERCIAL-LICENSING.md` for copyleft and output notes.
+- License is MIT (`../LICENSE`). It permits free use, modification, distribution, and embedding in both open-source and proprietary commercial products without a separate commercial agreement. Previously published prerelease packages (`1.0.0-beta` through `1.0.3-beta`) were released under `AGPL-3.0-or-later`; see `../COMMERCIAL-LICENSING.md` for the transition note.
 - AI-assisted development credit: Codex 6 Luna and Antigravity with Gemini 3.8; developer reviews/verifies releases.
 
 ## Performance claims
@@ -47,6 +47,18 @@ ColumnWeaver.NET NuGet; client-specific string formatting; client-owned data for
 
 - `README.md`: project overview and public-facing usage/performance.
 - `docs/features.md`: detailed feature and UI inventory verified against source.
+- `docs/features.html`: complete feature hub and configurator reference.
+- `docs/features/nested-property-mapping.html`: deep dot-notation navigation guide.
+- `docs/features/fixed-width-formatting.html`: positional fixed-width file generation guide.
+- `docs/features/formulas-and-expressions.html`: compiled formula and expression guide.
+- `docs/features/conditional-transformations.html`: conditional rules and branching guide.
+- `docs/features/custom-functions.html`: custom function registry and plugin guide.
+- `docs/features/batch-and-streaming.html`: high-throughput streaming batch processing guide.
+- `docs/features/fluent-builder.html`: ParserConfigurationBuilder fluent API guide.
+- `docs/examples/nested-object-to-csv.html`: worked example for nested DTOs to CSV.
+- `docs/examples/financial-trade-fixed-width.html`: worked example for fixed-width banking records.
+- `docs/examples/batch-streaming-export.html`: worked example for streaming large datasets to disk.
+- `docs/examples/custom-functions-pipeline.html`: worked example for custom functions & data masking.
 - `docs/use-cases/client-specific-trading-records.md`: illustrative multiple-client trading-record scenario and .NET integration pattern.
 - `docs/index.html`: portfolio/release overview page.
 - `docs/llms.txt`: concise agent-facing summary.
@@ -55,4 +67,4 @@ ColumnWeaver.NET NuGet; client-specific string formatting; client-owned data for
 - `benchmarks/ColumnWeaver.NET.ComparativeBenchmarks/README.md`: measured comparison with template libraries and adoption guidance.
 - `BenchmarkDotNet.Artifacts/results/ColumnWeaver.NET.ComparativeBenchmarks.FormattingBenchmarks-report-github.md`: comparative BenchmarkDotNet report.
 
-The confirmed GitHub repository is `https://github.com/hiteshbhanushali-techmaster/ColumnWeaver.NET`, the public project page is `https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/`, and the NuGet package is `https://www.nuget.org/packages/ColumnWeaver.NET/1.0.3-beta` (currently listed as `1.0.3-beta`). The confirmed contact route for commercial license inquiries is hitesh.bhanushali.techmaster@gmail.com. The core library targets net48 and netstandard2.0; do not invent finalized commercial license terms.
+The confirmed GitHub repository is `https://github.com/hiteshbhanushali-techmaster/ColumnWeaver.NET`, the public project page is `https://hiteshbhanushali-techmaster.github.io/ColumnWeaver.NET/`, and the NuGet package is `https://www.nuget.org/packages/ColumnWeaver.NET/1.0.3-beta` (currently listed prerelease). The core library targets net48 and netstandard2.0 and is licensed under MIT.
